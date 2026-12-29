@@ -1,4 +1,4 @@
-import { BY_ID, DIRECTIONS, GROUPS, LABELS, MODES, QUESTS, RECORDABLE, REVIEW_LABELS, RULES, SHAOCA, TASKS, TRACKING_SECTIONS, canonicalLeaves } from './rules.js';
+import { BY_ID, DIRECTIONS, GROUPS, LABELS, MODES, QUESTS, RECORDABLE, REVIEW_LABELS, RULES, SHAOCA, TASKS, TRACKING_SECTIONS, canonicalLeaves, pinnedRules } from './rules.js';
 import { WEEKDAYS, formatDate, formatDay, formatMonth, formatShort, monthStart, range, shiftDay, weekStart } from './dates.js';
 import { dayLog, entry, events, hasLog, shaocaOccurrences, statusOf } from './model.js';
 import { due, isQuota, plannedToday, quotaPeriod, scheduleAt, trackingSection } from './schedule.js';
@@ -76,6 +76,9 @@ function dateControl(context) {
 }
 const basicHeader = (title, subtitle = '') => `<header class="page-header"><div><h1>${title}</h1>
   ${subtitle ? `<p class="muted">${subtitle}</p>` : ''}</div>${iconButton('settings', 'Настройки', 'settings')}</header>`;
+const wordingButton = task => task.sourceText ? `<button type="button" class="wording-button" data-action="wording"
+  aria-label="Формулировка: ${esc(task.label)}" aria-expanded="false"><span aria-hidden="true">?</span></button>` : '';
+const inlineWording = task => task.sourceText ? `<p class="inline-wording preserve" data-inline-wording hidden>${esc(task.sourceText)}</p>` : '';
 
 export function taskRow(context, task, compact = false) {
   const { state, selected, today } = context;
@@ -86,17 +89,20 @@ export function taskRow(context, task, compact = false) {
   const quantitative = target > 1 && !minutes;
   const occasions = mode === 'event' ? (task.id === SHAOCA ? shaocaOccurrences(state, selected) : events(state, selected, task.id)) : [];
   const sub = minutes ? (logged.count ? `${logged.count} из ${target} мин` : `От ${target} мин в рабочее время`) :
-    quantitative ? `${logged.count} из ${target}` : occasions.length ? `${statusWord(mark, true)} · записей ${occasions.length}` :
+    quantitative ? `${logged.count} из ${target}` : task.id === SHAOCA && mode === 'event' ? (occasions.length ?
+      `Отмечено ${occasions.filter(item => item.status !== 'empty').length} из ${occasions.length}` : 'Перед практикой, едой и сном') :
+      occasions.length ? `${statusWord(mark, true)} · записей ${occasions.length}` :
       mark === 'unscheduled' ? LABELS.unscheduled : '';
   const writable = selected <= today && mark !== 'unscheduled' && !['linked', 'reference', 'off', 'event'].includes(mode);
   const situational = selected <= today && mode === 'event';
   const rowId = attrsId(task.id);
   const title = esc(task.label);
-  return `<div class="task-row ${compact ? 'compact' : ''}">
+  return `<div class="task-entry" data-wording-container><div class="task-row ${compact ? 'compact' : ''}">
     <button class="task-name" data-action="detail" ${rowId}>
       <span class="tile-icon">${icon(taskIcons[task.id])}</span>
       <span><strong>${title}</strong>${sub ? `<small>${sub}</small>` : ''}</span>
     </button>
+    ${wordingButton(task)}
     ${writable && quantitative ? `<div class="counter">${iconButton('minus', `Убавить: ${task.label}`, 'count', `${rowId} data-delta="-1" ${offIf(logged.count === 0)}`)}
       <b class="counter-display">${logged.count}/${target}</b>
       ${iconButton('plus', `Добавить: ${task.label}`, 'count', `${rowId} data-delta="1" ${offIf(logged.count >= 1440)}`)}</div>` :
@@ -104,7 +110,7 @@ export function taskRow(context, task, compact = false) {
       data-action="toggle" ${rowId}>${icon(mark === 'done' ? 'check' : mark === 'partial' ? 'minus' : mark === 'missed' ? 'close' : 'circle')}</button>` :
     situational ? iconButton('plus', `Записать: ${task.label}`, 'detail', rowId) :
     status(mark, mode === 'reflection' || mode === 'event')}
-  </div>`;
+  </div>${inlineWording(task)}</div>`;
 }
 function trackingList(context, tasks) {
   const { state, selected, tracking, trackOpen } = context;
@@ -150,14 +156,13 @@ function practiceRing(percent) {
 export function todayPage(context) {
   const { state, selected, today, reward, profile, pagesOnly } = context;
   const future = selected > today;
-  const core = state.settings.core.map(id => BY_ID[id]).filter(task => task && trackingSection(state, task.id, selected) === 'daily');
-  const progress = core.filter(task => statusOf(state, selected, task.id) !== 'na');
+  const core = pinnedRules(state.settings.core).map(id => BY_ID[id]).filter(task => task && trackingSection(state, task.id, selected) === 'daily');
+  const progress = core.filter(task => scheduleAt(state, task.id, selected).mode !== 'event' && statusOf(state, selected, task.id) !== 'na');
   const done = progress.filter(task => statusOf(state, selected, task.id) === 'done').length;
   const quest = questProgress(state, weekStart(selected), today);
   const closed = dayLog(state, selected).closed;
   const percent = progress.length ? Math.round(100 * done / progress.length) : null;
   const name = profile?.name || state.settings.displayName;
-  const shaoca = shaocaOccurrences(state, selected);
   return `<header class="today-header">
     <button class="brand" data-action="today" aria-label="Путь · к текущей дате">${icon('lotus')} <span>Путь</span></button>
     <div class="header-tools">
@@ -182,11 +187,8 @@ export function todayPage(context) {
       </div>
     </section>
     <section class="stack practice-section" aria-label="Практики">
-      <div class="practice-list">${core.map(task => taskRow(context, task)).join('') ||
+      <div class="practice-list" role="group" aria-label="Основные ежедневные отметки">${core.map(task => taskRow(context, task)).join('') ||
         '<div class="empty">Основные практики можно выбрать в настройках.</div>'}</div>
-      ${scheduleAt(state, SHAOCA, selected).mode === 'event' ? `<button class="panel situation-card shaoca-card" data-action="detail" ${attrsId(SHAOCA)}>
-        ${icon('drop')}<span><strong>Вьяпака шауча</strong><small>${shaoca.length ? `Отмечено ${shaoca.filter(item => item.status !== 'empty').length} из ${shaoca.length} случаев` : 'Перед практикой, едой и сном'}</small></span>${icon('chevron')}
-      </button>` : ''}
       ${trackingList(context, TASKS.filter(task => !core.includes(task)))}
     </section>
     <aside class="stack today-aside" aria-label="Самоанализ и награды">
@@ -381,9 +383,11 @@ export function rulesRows(context) {
     return `<section class="rule-group"><h2>${title}</h2><div class="panel rule-list">${rules.map(task => {
       const mode = scheduleAt(state, task.id, selected).mode;
       const number = task.group === 'yn' ? (task.n <= 5 ? 'Я' + task.n : 'Н' + (task.n - 5)) : task.n;
-      return `<button class="rule-row" data-action="detail" ${attrsId(task.id)}><span class="rule-number">${number}</span>
-        <span><strong>${esc(task.label)}</strong><small>${MODES[mode]} · ${DIRECTIONS[task.direction]}</small></span>
-        ${status(statusOf(state, selected, task.id))}${icon('chevron')}</button>`;
+      const cadence = trackingSection(state, task.id, selected) === 'daily' && mode === 'event' ? 'Каждый день · по случаям' : MODES[mode];
+      return `<div class="rule-entry" data-wording-container><div class="rule-line">
+        <button class="rule-row" data-action="detail" ${attrsId(task.id)}><span class="rule-number">${number}</span>
+        <span><strong>${esc(task.label)}</strong><small>${cadence} · ${DIRECTIONS[task.direction]}</small></span>
+        ${status(statusOf(state, selected, task.id))}${icon('chevron')}</button>${wordingButton(task)}</div>${inlineWording(task)}</div>`;
     }).join('')}</div></section>`;
   }).join('') || '<p class="panel empty">Подходящих правил нет.</p>'}`;
 }
@@ -400,7 +404,7 @@ export function rulesPage(context) {
     </div><div id="rulesRows" class="stack">${rulesRows(context)}</div>`;
 }
 export function situationResults(context, query) {
-  return RECORDABLE.filter(task => scheduleAt(context.state, task.id, context.selected).mode === 'event' && matches(task, query))
+  return RECORDABLE.filter(task => trackingSection(context.state, task.id, context.selected) === 'event' && matches(task, query))
     .map(task => `<button class="group-link" data-action="detail" ${attrsId(task.id)}><span>${esc(task.label)}</span>${icon('chevron')}</button>`)
     .join('') || '<p class="empty">Подходящих правил нет.</p>';
 }

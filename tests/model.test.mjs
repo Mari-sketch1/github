@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BY_ID, RULES, RULE_REVISION_DAY, SHAOCA, SUBTASKS, TASKS, TRACKING_REVISION_DAY, canonicalLeaves } from '../src/rules.js';
+import { BY_ID, RULES, RULE_REVISION_DAY, SATTVIC_FOOD, SHAOCA, SUBTASKS, TASKS, TRACKING_REVISION_DAY, canonicalLeaves, pinnedRules } from '../src/rules.js';
 import { dateKey, dayDistance, isDay, weekStart } from '../src/dates.js';
 import { changeSchedule, due, plannedToday, quotaPeriod, scheduleAt, trackingSection } from '../src/schedule.js';
 import {
-  changeCount, closeDay, editTime, entry, initialState, saveEvent,
+  changeCount, closeDay, editTime, entry, events, initialState, saveEvent,
   markPracticeShaoca, setStatus, shaocaOccurrences, statusOf, writeJournal
 } from '../src/model.js';
 import { obligations, observations, questProgress, rewards, summarize } from '../src/analytics.js';
@@ -49,9 +49,9 @@ test('all applicable rules are trackable; explicit exceptions and shared rewards
   assert.equal(statusOf(snap, monday, 'p16.2'), 'reference');
   assert.equal(setStatus(snap, monday, 'p16.2', 'done', horizon), false);
   assert.deepEqual(TASKS.filter(task => trackingSection(snap, task.id, TRACKING_REVISION_DAY) === null).map(task => task.id), ['p16.2', 'tandava']);
-  for (const id of ['p16.7', 'p16.8', 'soc.30', 'soc.36', 'p14.11']) {
+  for (const id of ['p16.8', 'soc.30', 'soc.36', 'p14.11']) {
     assert.ok(!due(snap, id, monday));
-    assert.equal(trackingSection(snap, id, monday), 'event');
+    assert.equal(scheduleAt(snap, id, monday).mode, 'event');
     assert.ok(saveEvent(snap, monday, id, { status: 'done', time: '10:00', note: '' }, horizon));
     assert.equal(statusOf(snap, monday, id), 'done');
   }
@@ -61,6 +61,27 @@ test('all applicable rules are trackable; explicit exceptions and shared rewards
   assert.equal(setStatus(snap, monday, 'p14.14', 'done', horizon), false);
   assert.equal(rewards(snap, horizon).xp, 5);
   assert.equal(rewards(snap, horizon).ledger.size, 1);
+});
+
+test('everyday habits stay together while meal history is separate from the daily food mark', () => {
+  const snap = state();
+  const day = TRACKING_REVISION_DAY;
+  const previous = ['p16.14', 'sadhana', 'asanas', 'p14.9', 'svadhyaya', 'kirtan', 'kaoshiki', 'duties'];
+  assert.deepEqual(pinnedRules(previous), [...previous, SATTVIC_FOOD, SHAOCA]);
+  assert.deepEqual(pinnedRules(['sadhana']), ['sadhana']);
+  for (const id of [SHAOCA, 'p16.1', 'soc.9', 'soc.29', 'soc.36', 'p14.11']) {
+    assert.equal(trackingSection(snap, id, day), 'daily');
+    assert.equal(scheduleAt(snap, id, day).mode, 'event');
+  }
+  assert.equal(trackingSection(snap, 'soc.30', day), 'event');
+  changeSchedule(snap, SATTVIC_FOOD, { mode: 'event' }, day);
+  assert.ok(saveEvent(snap, day, SATTVIC_FOOD, { time: '10:00', status: 'done', note: 'Старая отметка приёма пищи' }, horizon));
+  delete snap.settings.schedules[SATTVIC_FOOD];
+  assert.equal(trackingSection(snap, SATTVIC_FOOD, day), 'daily');
+  assert.equal(statusOf(snap, day, SATTVIC_FOOD), 'empty');
+  assert.ok(setStatus(snap, day, SATTVIC_FOOD, 'done', horizon));
+  assert.equal(statusOf(snap, day, SATTVIC_FOOD), 'done');
+  assert.equal(events(snap, day, SATTVIC_FOOD)[0].note, 'Старая отметка приёма пищи');
 });
 
 test('related ethics rules remain separate; unknown required components prevent completion', () => {

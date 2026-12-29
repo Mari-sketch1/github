@@ -1,5 +1,5 @@
 import { BY_ID, DIRECTIONS, EVENT_RULES, GROUPS, LABELS, MODES, QUESTS, RECORDABLE, REVIEW_LABELS,
-  SHAOCA, SHAOCA_EVENTS, SHAOCA_PRACTICES, SOURCE_URL, TASKS, TEXT_LIMIT } from './rules.js';
+  SHAOCA, SHAOCA_EVENTS, SHAOCA_PRACTICES, SOURCE_URL, TASKS, TEXT_LIMIT, pinnedRules, ruleWording } from './rules.js';
 import { formatDay, formatShort, localTime, shiftDay, weekStart, WEEKDAYS } from './dates.js';
 import { entry, events, shaocaOccurrences, statusOf } from './model.js';
 import { questProgress } from './analytics.js';
@@ -87,6 +87,7 @@ function regularEditor(context, task) {
   const quantitative = schedule.target > 1 || minutes;
   const choices = ['done', 'partial', 'missed', 'na', 'empty'].filter(value => !quantitative || minutes || value !== 'done');
   const linkedShaoca = Object.hasOwn(SHAOCA_PRACTICES, task.id) && scheduleAt(state, SHAOCA, selected).mode === 'event';
+  const pastCases = events(state, selected, task.id);
   return `<h3>Отметка за ${formatShort(selected)}</h3>
     ${mark === 'unscheduled' ? '<p class="muted">Действие вне плана можно записать для истории.</p>' : ''}
     <div class="status-options">${choices.map(value => button(verbs[value], 'status',
@@ -101,6 +102,8 @@ function regularEditor(context, task) {
       <div class="time-list">${item.times.map((record, index) => `<label>${index + 1}<input type="time" data-time-index="${index}" value="${record.legacyTime ? '' : esc(record.time)}" ${offIf(future)}></label>`).join('')}</div></details>` : ''}
     ${linkedShaoca && item.count ? `<details class="sub-details"><summary>Вьяпака шауча перед каждым повторением</summary>
       ${practiceShaocaList(context, shaocaOccurrences(state, selected).filter(item => item.practice === task.id))}</details>` : ''}
+    ${pastCases.length ? `<details class="sub-details"><summary>Прежние отметки по случаям (${pastCases.length})</summary>
+      ${pastCases.map(record => `<p class="history-entry preserve">${record.legacyTime ? 'Время неизвестно' : esc(record.time)} · ${REVIEW_LABELS[record.status]}${record.note ? ' · ' + esc(record.note) : ''}</p>`).join('')}</details>` : ''}
     <label class="field">Комментарий<textarea id="entryNote" rows="3" maxlength="${TEXT_LIMIT}" ${offIf(future)}>${esc(item.note)}</textarea></label>`;
 }
 function scheduleForm(context, task) {
@@ -137,9 +140,10 @@ export function detailDialog(context, id, editing) {
   const relations = [...new Set([...task.related, ...TASKS.filter(item => item.related.includes(id)).map(item => item.id)])];
   const section = task.group ? GROUPS[task.group] + ' · № ' + task.n : 'Учетный подпункт';
   const recordable = !['linked', 'reference', 'off'].includes(mode);
-  const source = task.sourceText || BY_ID[task.parent]?.sourceText;
+  const source = ruleWording(task);
+  const cadence = trackingSection(state, id, selected) === 'daily' && mode === 'event' ? 'Каждый день · по случаям' : MODES[mode];
   return `${heading(task.label, section + ' · ' + DIRECTIONS[task.direction])}
-    <div class="label-line">${status(statusOf(state, selected, id))}<small>${MODES[mode]}</small></div>
+    <div class="label-line">${status(statusOf(state, selected, id))}<small>${cadence}</small></div>
     ${source ? `<details class="sub-details" ${task.sourceText && source.length <= 420 ? 'open' : ''}>
       <summary>${task.sourceText ? 'Формулировка из PDF' : 'Формулировка основного пункта'}</summary><p class="preserve source-quote">${esc(source)}</p>
       ${SOURCE_URL ? `<a href="${esc(SOURCE_URL)}" target="_blank" rel="noopener noreferrer">Открыть исходный PDF</a>` : ''}</details>` : ''}
@@ -201,7 +205,7 @@ export function settingsDialog(context) {
     <details class="sub-details"><summary>Основные практики</summary>
       <form class="stack tight" data-form="core"><p class="muted">Выбранные ежедневные правила появятся над общим списком отметок.</p>
       <div class="selection-list">${RECORDABLE.filter(task => trackingSection(state, task.id, context.today) === 'daily')
-        .map(task => check(task.id, esc(task.label), state.settings.core.includes(task.id))).join('')}</div>${submit('Сохранить')}</form>
+        .map(task => check(task.id, esc(task.label), pinnedRules(state.settings.core).includes(task.id))).join('')}</div>${submit('Сохранить')}</form>
     </details>
     <details class="sub-details"><summary>Напоминания и внешний вид</summary>
       <form class="stack tight" data-form="preferences">

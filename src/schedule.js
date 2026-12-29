@@ -1,4 +1,4 @@
-import { BY_ID, EVENT_RULES, NO_FIXED_DAY, PLAN_MODES, RECORDABLE, RULE_REVISION_DAY, TRACKING_REVISION_DAY } from './rules.js';
+import { BY_ID, DAILY_OCCASIONS, EVENT_RULES, NO_FIXED_DAY, PLAN_MODES, RECORDABLE, RULE_REVISION_DAY, SATTVIC_FOOD, TRACKING_REVISION_DAY } from './rules.js';
 import { dateKey, dayDistance, monthEnd, monthStart, shiftDay, weekday, weekStart } from './dates.js';
 
 export const isQuota = schedule => ['quotaWeek', 'quotaMonth'].includes(schedule.mode);
@@ -15,15 +15,16 @@ export function scheduleAt(state, id, key) {
       return { ...base, from: RULE_REVISION_DAY, mode: 'event' };
     }
   }
-  if (!change && key >= TRACKING_REVISION_DAY && NO_FIXED_DAY.has(id)) {
-    return { ...base, from: TRACKING_REVISION_DAY, mode: 'flexible' };
+  if (!change && key >= TRACKING_REVISION_DAY) {
+    if (id === SATTVIC_FOOD) return { ...base, from: TRACKING_REVISION_DAY, mode: 'daily' };
+    if (NO_FIXED_DAY.has(id)) return { ...base, from: TRACKING_REVISION_DAY, mode: 'flexible' };
   }
   return change ? { ...base, ...change } : base;
 }
 export function trackingSection(state, id, key) {
   if (BY_ID[id].retired) return null;
   const { mode } = scheduleAt(state, id, key);
-  if (mode === 'daily' || mode === 'reflection') return 'daily';
+  if (mode === 'daily' || mode === 'reflection' || (mode === 'event' && DAILY_OCCASIONS.has(id))) return 'daily';
   if (PLAN_MODES.includes(mode)) return 'scheduled';
   return ['event', 'flexible', 'linked'].includes(mode) ? mode : null;
 }

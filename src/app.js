@@ -435,6 +435,12 @@ const actions = {
 document.addEventListener('click', event => {
   const target = event.target.closest('[data-action]');
   if (!target || target.disabled || target.dataset.action === 'noop') return;
+  if (target.dataset.action === 'wording') {
+    const wording = target.closest('[data-wording-container]').querySelector('[data-inline-wording]');
+    wording.hidden = !wording.hidden;
+    target.setAttribute('aria-expanded', String(!wording.hidden));
+    return;
+  }
   // Showing the file picker must occur within the browser's user activation.
   if (target.dataset.action === 'import') return actions.import();
   const action = actions[target.dataset.action];
