@@ -1,17 +1,16 @@
 import { BY_ID, DIRECTIONS, EVENT_RULES, GROUPS, LABELS, MODES, QUESTS, RECORDABLE, REVIEW_LABELS,
   SHAOCA, SHAOCA_EVENTS, SHAOCA_PRACTICES, SOURCE_URL, TASKS, TEXT_LIMIT } from './rules.js';
 import { formatDay, formatShort, localTime, shiftDay, weekStart, WEEKDAYS } from './dates.js';
-import { elapsedSeconds, entry, events, shaocaOccurrences, statusOf } from './model.js';
+import { entry, events, shaocaOccurrences, statusOf } from './model.js';
 import { questProgress } from './analytics.js';
-import { scheduleAt } from './schedule.js';
-import { attrsId, bar, button, dayWord, digits, esc, icon, iconButton, medallion, offIf, options, situationResults, status, taskRow, weekStrip } from './ui.js';
+import { scheduleAt, trackingSection } from './schedule.js';
+import { attrsId, bar, button, dayWord, esc, icon, iconButton, medallion, offIf, options, situationResults, status, taskRow, weekStrip } from './ui.js';
 
 export const heading = (title, sub = '') => `<header class="dialog-head"><div><h2 id="modalHeading">${esc(title)}</h2>
   ${sub ? `<p class="muted">${esc(sub)}</p>` : ''}</div>${iconButton('close', 'Закрыть', 'close-modal')}</header>`;
 const textField = (label, name, value, extra = '') => `<label class="field">${label}<input name="${name}" value="${esc(value)}" ${extra}></label>`;
 const submit = text => `<button class="button primary" type="submit">${text}</button>`;
 const number = (label, key, value, min, max) => textField(label, key, value, `type="number" min="${min}" max="${max}" required`);
-const timerText = state => digits(elapsedSeconds(state.timer));
 const shaocaLabel = { ...SHAOCA_PRACTICES, ...SHAOCA_EVENTS };
 
 function history(state, task) {
@@ -70,7 +69,7 @@ function eventEditor(context, task, editing) {
     ${active ? `<form data-form="event" class="stack tight">
       <input type="hidden" name="eventId" value="${esc(event?.id)}">
       ${isShaoca ? `<label class="field">Перед чем<select name="occasion">${options(SHAOCA_EVENTS, event?.occasion ?? 'meal')}</select></label>` : ''}
-      <div class="field-grid"><label class="field">Как прошло<select name="status">${options(choices, event?.status ?? 'done')}</select></label>
+      <div class="field-grid"><label class="field">Статус<select name="status">${options(choices, event?.status ?? 'done')}</select></label>
         ${textField('Время', 'time', event?.time ?? localTime(), 'type="time" required')}</div>
       <label class="field">Комментарий<textarea name="note" rows="2" maxlength="${TEXT_LIMIT}">${esc(event?.note)}</textarea></label>
       <div class="inline wrap">${submit(event ? 'Сохранить правки' : isShaoca ? 'Добавить отметку' : 'Добавить ситуацию')}
@@ -84,27 +83,20 @@ function regularEditor(context, task) {
   const mark = statusOf(state, selected, task.id);
   const verbs = schedule.mode === 'reflection' ? REVIEW_LABELS : LABELS;
   const future = selected > today;
-  const quantitative = schedule.target > 1 || task.unit === 'minutes';
-  const choices = ['done', 'partial', 'missed', 'na', 'empty'].filter(value => !quantitative || value !== 'done');
-  const timer = task.unit === 'minutes';
+  const minutes = task.unit === 'minutes';
+  const quantitative = schedule.target > 1 || minutes;
+  const choices = ['done', 'partial', 'missed', 'na', 'empty'].filter(value => !quantitative || minutes || value !== 'done');
   const linkedShaoca = Object.hasOwn(SHAOCA_PRACTICES, task.id) && scheduleAt(state, SHAOCA, selected).mode === 'event';
   return `<h3>Отметка за ${formatShort(selected)}</h3>
     ${mark === 'unscheduled' ? '<p class="muted">Действие вне плана можно записать для истории.</p>' : ''}
     <div class="status-options">${choices.map(value => button(verbs[value], 'status',
       `data-status="${value}" aria-pressed="${mark === value}" ${offIf(future)}`)).join('')}</div>
     ${quantitative ? `<form data-form="count" class="count-form">
-      <div class="field-grid">${number(timer ? 'Минуты' : 'Повторения', 'count', item.count, 0, 1440)}
-        ${timer ? '' : textField('Время новых повторений', 'time', localTime(), 'type="time" required')}</div>
+      <div class="field-grid">${number(minutes ? 'Минуты' : 'Повторения', 'count', item.count, 0, 1440)}
+        ${minutes ? '' : textField('Время новых повторений', 'time', localTime(), 'type="time" required')}</div>
       ${button('Сохранить количество', 'noop', `type="submit" ${offIf(future)}`, 'primary')}
-      <small>Цель: ${schedule.target} ${timer ? 'мин' : 'раз'}</small>
+      <small>Цель: ${schedule.target} ${minutes ? 'мин' : 'раз'}</small>
     </form>` : ''}
-    ${timer ? `<div class="timer-tools"><strong data-timer>${timerText(state)}</strong>
-      ${button(state.timer?.started != null ? 'Пауза' : state.timer ? 'Продолжить' : 'Начать', 'timer-toggle',
-        offIf(selected !== today || (state.timer && state.timer.day !== selected)))}
-      ${button('Записать минуты', 'timer-save', offIf(!state.timer || state.timer.day !== selected))}
-      ${state.timer ? button('Сбросить', 'timer-reset', '', 'text-button') : ''}
-      ${state.timer && state.timer.day !== selected ? `<small>Таймер относится к ${formatShort(state.timer.day)}.${button('Открыть дату', 'history-date', `data-day="${state.timer.day}" ${attrsId(task.id)}`, 'text-button')}</small>` : ''}
-    </div>` : ''}
     ${quantitative && item.times.length ? `<details class="sub-details"><summary>Время повторений (${item.times.length})</summary>
       <div class="time-list">${item.times.map((record, index) => `<label>${index + 1}<input type="time" data-time-index="${index}" value="${record.legacyTime ? '' : esc(record.time)}" ${offIf(future)}></label>`).join('')}</div></details>` : ''}
     ${linkedShaoca && item.count ? `<details class="sub-details"><summary>Вьяпака шауча перед каждым повторением</summary>
@@ -130,8 +122,6 @@ function scheduleForm(context, task) {
     ${schedule.mode === 'interval' ? number('Интервал в днях', 'every', schedule.every, 1, 365) : ''}
     ${schedule.mode.startsWith('quota') ? number('Дней с выполненной практикой за период', 'quota', schedule.quota, 1, schedule.mode === 'quotaWeek' ? 7 : 31) : ''}
     ${free ? '' : number(task.unit === 'minutes' ? 'Цель в минутах' : 'Цель повторений за день', 'target', schedule.target, 1, task.unit === 'minutes' ? 1440 : 24)}
-    ${task.id === 'sadhana' && !free ? textField('Начало каждого слота (через пробел)', 'slots', schedule.slots.join(' '), 'placeholder="06:00 12:00 18:00 21:00"') : ''}
-    ${task.id === 'sadhana' && !free ? '<small>Слот включает час после указанного времени. Одна отметка закрывает один слот.</small>' : ''}
     ${task.id === 'p16.15' ? '<small>Если день меняется, укажите согласованный с ачарьей день.</small>' : ''}
     ${schedule.mode === 'off' ? textField('Возобновить с даты по желанию', 'resume', draft?.resume ?? '', `type="date" min="${shiftDay(today, 1)}"`) : ''}
     ${submit('Сохранить расписание')}
@@ -147,22 +137,23 @@ export function detailDialog(context, id, editing) {
   const relations = [...new Set([...task.related, ...TASKS.filter(item => item.related.includes(id)).map(item => item.id)])];
   const section = task.group ? GROUPS[task.group] + ' · № ' + task.n : 'Учетный подпункт';
   const recordable = !['linked', 'reference', 'off'].includes(mode);
+  const source = task.sourceText || BY_ID[task.parent]?.sourceText;
   return `${heading(task.label, section + ' · ' + DIRECTIONS[task.direction])}
     <div class="label-line">${status(statusOf(state, selected, id))}<small>${MODES[mode]}</small></div>
+    ${source ? `<details class="sub-details" ${task.sourceText && source.length <= 420 ? 'open' : ''}>
+      <summary>${task.sourceText ? 'Формулировка из PDF' : 'Формулировка основного пункта'}</summary><p class="preserve source-quote">${esc(source)}</p>
+      ${SOURCE_URL ? `<a href="${esc(SOURCE_URL)}" target="_blank" rel="noopener noreferrer">Открыть исходный PDF</a>` : ''}</details>` : ''}
     ${task.description ? `<p class="muted">${esc(task.description)}</p>` : ''}
     ${recordable ? (mode === 'event' ? eventEditor(context, task, editing) : regularEditor(context, task)) : ''}
     ${mode === 'reference' ? '<p class="info">Справочная позиция. Она доступна для чтения и исключена из плана, XP и напоминаний.</p>' : ''}
     ${mode === 'off' ? '<p class="info">Действие отключено на выбранную дату. Прошлые записи доступны в истории.</p>' : ''}
-    ${task.relationship === 'journal' ? button('Открыть вечерний дневник', 'tab', 'data-tab="review"') : ''}
-    ${links.length ? `<details class="sub-details" open><summary>Связанные отметки (${links.length})</summary>
-      <p class="muted">${task.relationship === 'timing' ? 'Соблюдение времени вычисляется по отметкам садханы и настроенным слотам.' :
-        task.relationship === 'same_action' ? 'Статус берётся из общей записи.' : 'Статус зависит от всех применимых подпунктов.'}</p>
+    ${task.id === 'w.36' ? button('Открыть вечерний дневник', 'tab', 'data-tab="review"') : ''}
+    ${links.length ? `<details class="sub-details" ${links.length <= 8 ? 'open' : ''}><summary>Связанные отметки (${links.length})</summary>
+      <p class="muted">${task.relationship === 'same_action' ? 'Статус берётся из общей записи.' : 'Статус зависит от всех применимых подпунктов.'}</p>
       ${links.map(link => taskRow(context, BY_ID[link], true)).join('')}</details>` : ''}
     ${relations.length ? `<details class="sub-details"><summary>Похожие правила (${relations.length})</summary>
       <p class="muted">Эти правила учитываются отдельно.</p>
-      ${relations.map(link => button(esc(BY_ID[link].title), 'detail', attrsId(link), 'text-button')).join('')}</details>` : ''}
-    ${task.sourceText ? `<details class="sub-details"><summary>Формулировка источника</summary><p class="preserve source-quote">${esc(task.sourceText)}</p>
-      ${SOURCE_URL ? `<a href="${esc(SOURCE_URL)}" target="_blank" rel="noopener noreferrer">Открыть исходный PDF</a>` : ''}</details>` : ''}
+      ${relations.map(link => button(esc(BY_ID[link].label), 'detail', attrsId(link), 'text-button')).join('')}</details>` : ''}
     <details class="sub-details"><summary>История</summary>${history(state, task)}</details>
     ${!['linked', 'reference'].includes(task.mode) ? `<details class="sub-details" ${context.scheduleDraft ? 'open' : ''}>
       <summary>Расписание и применимость</summary>${scheduleForm(context, task)}</details>` : ''}`;
@@ -208,14 +199,9 @@ export function settingsDialog(context) {
     </div>
     ${profile ? '' : '<small>Чтобы перенести локальные отметки в профиль, экспортируйте копию и импортируйте её после входа.</small>'}`}
     <details class="sub-details"><summary>Основные практики</summary>
-      <form class="stack tight" data-form="core"><p class="muted">На главном экране появятся выбранные действия, запланированные на эту дату.</p>
-      <div class="selection-list">${RECORDABLE.filter(task => !task.retired && !['reflection', 'event'].includes(scheduleAt(state, task.id, context.today).mode))
+      <form class="stack tight" data-form="core"><p class="muted">Выбранные ежедневные правила появятся над общим списком отметок.</p>
+      <div class="selection-list">${RECORDABLE.filter(task => trackingSection(state, task.id, context.today) === 'daily')
         .map(task => check(task.id, esc(task.label), state.settings.core.includes(task.id))).join('')}</div>${submit('Сохранить')}</form>
-    </details>
-    <details class="sub-details"><summary>Быстрые вопросы самоанализа</summary>
-      <form class="stack tight" data-form="quick"><p class="muted">Выберите до восьми вопросов.</p>
-      <div class="selection-list">${RECORDABLE.filter(task => ['reflection', 'event'].includes(task.mode))
-        .map(task => check(task.id, esc(task.label), state.settings.quick.includes(task.id))).join('')}</div>${submit('Сохранить')}</form>
     </details>
     <details class="sub-details"><summary>Напоминания и внешний вид</summary>
       <form class="stack tight" data-form="preferences">

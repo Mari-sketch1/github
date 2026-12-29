@@ -32,7 +32,6 @@
       "mode": "reflection",
       "direction": "ethics",
       "links": [],
-      "description": "Был ли повод простить? Как я отнеслась к обиде?",
       "target": 1,
       "unit": "times",
       "sourceText": "Прощение."
@@ -45,7 +44,6 @@
       "mode": "reflection",
       "direction": "ethics",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Великодушие."
@@ -58,7 +56,6 @@
       "mode": "reflection",
       "direction": "self",
       "links": [],
-      "description": "Сдержанность в поведении и темпераменте.",
       "target": 1,
       "unit": "times",
       "sourceText": "Постоянная сдержанность в поведении и темпераменте."
@@ -71,7 +68,6 @@
       "mode": "reflection",
       "direction": "ethics",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Готовность пожертвовать всем в индивидуальной жизни ради идеологии."
@@ -84,7 +80,6 @@
       "mode": "reflection",
       "direction": "self",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Самоконтроль во всём."
@@ -97,7 +92,6 @@
       "mode": "reflection",
       "direction": "social",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Милое и улыбчивое поведение."
@@ -110,7 +104,6 @@
       "mode": "event",
       "direction": "ethics",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Нравственное мужество."
@@ -123,7 +116,6 @@
       "mode": "event",
       "direction": "ethics",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Подайте пример собственным поведением, прежде чем спрашивать с других."
@@ -136,7 +128,6 @@
       "mode": "reflection",
       "direction": "social",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Воздерживайтесь от критики, осуждения, клеветы и всех форм группизма."
@@ -160,7 +151,6 @@
         "svadhyaya",
         "yn.10"
       ],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Строгое соблюдение принципов Джамы и Ниямы."
@@ -173,7 +163,6 @@
       "mode": "event",
       "direction": "ethics",
       "links": [],
-      "description": "Фиксировать осознание ошибки и ее исправление; без автоматических наказаний.",
       "target": 1,
       "unit": "times",
       "sourceText": "Если ошибка совершена по небрежности или неосознанно, следует немедленно признать её и просить о наказании."
@@ -186,7 +175,6 @@
       "mode": "event",
       "direction": "self",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Даже имея дело с враждебно настроенным человеком, не будьте надменными и не поддавайтесь ненависти и гневу ."
@@ -199,7 +187,6 @@
       "mode": "reflection",
       "direction": "social",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Воздерживайтесь от болтливости."
@@ -212,7 +199,6 @@
       "mode": "reflection",
       "direction": "org",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Следование кодексу дисциплины организационной структуры."
@@ -225,7 +211,6 @@
       "mode": "reflection",
       "direction": "org",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Чувство ответственности."
@@ -238,7 +223,6 @@
       "mode": "daily",
       "direction": "body",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Омываться каждый раз после мочеиспускания и дефекации.\n- тщательно мыть мочеполовые органы\n- носить с собой шаоча манджусу\n- сделать это своей привычкой"
@@ -251,7 +235,6 @@
       "mode": "reference",
       "direction": "body",
       "links": [],
-      "description": "Не применяется для сестер.",
       "target": 1,
       "unit": "times",
       "sourceText": "Не применимо для сестер."
@@ -264,7 +247,6 @@
       "mode": "daily",
       "direction": "body",
       "links": [],
-      "description": "Сохранение и уход за волосами в области подмышек и паха.",
       "target": 1,
       "unit": "times",
       "sourceText": "Волосы в суставах подмышек и паховой области не должны удаляться.\n- их нужно мыть с мылом, смазывать маслом и расчесывать каждый день."
@@ -277,7 +259,6 @@
       "mode": "daily",
       "direction": "body",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Носить плотно обтягивающее белье бюстгальтер и менять их ежедневно."
@@ -290,7 +271,6 @@
       "mode": "daily",
       "direction": "body",
       "links": [],
-      "description": "Отмечать соблюдение практики в применимых ситуациях.",
       "target": 1,
       "unit": "times",
       "sourceText": "Выполнять вьяпака шаучу согласно предписанной системе.\n- перед садханой, асанами, приемом пищи и сном"
@@ -303,7 +283,6 @@
       "mode": "daily",
       "direction": "body",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Принимать ванну и душ согласно предписанной системе.\n- с мудрой и мантрой Питри Джагья"
@@ -316,7 +295,6 @@
       "mode": "reflection",
       "direction": "body",
       "links": [],
-      "description": "Осознанное питание без оценивания количества еды, приемов пищи или воды.",
       "target": 1,
       "unit": "times",
       "sourceText": "Употреблять только благоприятную для разума (саттвичную) пищу .\n- не больше 4 раз в день\n- не больше 4 категорий за 1 прием"
@@ -329,7 +307,6 @@
       "mode": "reference",
       "direction": "practice",
       "links": [],
-      "description": "Экадаши, амавасья и пурнима могут быть отмечены в календаре как духовные даты; ограничения еды и воды не являются целью трекера.",
       "target": 1,
       "unit": "times",
       "sourceText": "Голодать согласно предписанной системе.\n- без воды\n- на экадаши, амавасью и пурниму"
@@ -397,7 +374,6 @@
         "soc.39",
         "soc.40"
       ],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Регулярно выполнять садхану .\n- мадхувидья\n- все уроки 4 раза в день\n- асаны 2 раза в день\n- сарватмака шаоча (чистота тела, ума, одежды, постели, окружающей среды)\n- тапах:\n- Питри Джагья (служение предкам и мудрецам)\n- Бхута Джагья (служение растениям и животным)\n- Нри Джагья (служение человечеству):\n- Шудро чита сева (физический труд)\n- Кшатрия чита сева (защита)\n- Випро чита сева (интеллектуальное служение)\n- Вайшья чита сева (материальные ресурсы)\n- Адхъятма Джагья (духовное служение Высшему Сознанию)\n- свадхъяя\n- социальные нормы"
@@ -410,7 +386,6 @@
       "mode": "reflection",
       "direction": "practice",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Сохранять бескомпромиссную твердость и веру в святость Ишты (цели)."
@@ -423,7 +398,6 @@
       "mode": "reflection",
       "direction": "practice",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Сохранять бескомпромиссную твердость и веру в святость Адарши (идеологии)."
@@ -436,7 +410,6 @@
       "mode": "reflection",
       "direction": "practice",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Сохранять бескомпромиссную твердость и веру в святость Высшего Указания."
@@ -449,7 +422,6 @@
       "mode": "reflection",
       "direction": "practice",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Сохранять бескомпромиссную твердость и веру в святость Правил Поведения."
@@ -462,7 +434,6 @@
       "mode": "daily",
       "direction": "practice",
       "links": [],
-      "description": "До подъема с постели.",
       "target": 1,
       "unit": "times",
       "sourceText": "Вспомнить о данных вами клятвах до того как покинете постель."
@@ -475,7 +446,6 @@
       "mode": "weekly",
       "direction": "practice",
       "links": [],
-      "description": "Раз в неделю; день можно изменить.",
       "target": 1,
       "unit": "times",
       "sourceText": "Посещать Дхармачакру раз в неделю в воскресенье (либо в день, согласованный с местным Ачарьей)."
@@ -613,7 +583,6 @@
         "one.1",
         "local.1"
       ],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Соблюдать ПСОК (правила поведения, семинары, обязанности, киртан с Лалита Мармикой, каошики и тандава)."
@@ -626,7 +595,6 @@
       "mode": "event",
       "direction": "social",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Поблагодарите каждого, от кого вы принимаете услуги, сказав «спасибо»."
@@ -639,7 +607,6 @@
       "mode": "event",
       "direction": "social",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Если кто-то приветствует вас мудрой и словом «намаска ́ р», ответьте ему тем же."
@@ -652,7 +619,6 @@
       "mode": "event",
       "direction": "social",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Подавая или принимая что-то от другого человека, используйте следующую мудру: вытяните вперед правую руку , поддерживая при этом ее за локоть пальцами левой руки."
@@ -665,7 +631,6 @@
       "mode": "event",
       "direction": "social",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Встаньте, если к вам подходит уважаемый человек старшего возраста."
@@ -678,7 +643,6 @@
       "mode": "event",
       "direction": "social",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Зевая, прикрывайте рот рукой, одновременно щелкая пальцами."
@@ -691,7 +655,6 @@
       "mode": "reflection",
       "direction": "social",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Во время беседы об отсутствующих отзывайтесь только уважительно."
@@ -704,7 +667,6 @@
       "mode": "event",
       "direction": "body",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Чихая, прикрывайте рот носовым платком или рукой."
@@ -717,7 +679,6 @@
       "mode": "event",
       "direction": "body",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Высморкавшись, обязательно вымойте руки. Если, раздавая пищу , вы кашлянете или чихнете, прикрываясь рукой, немедленно вымойте руки."
@@ -730,7 +691,6 @@
       "mode": "daily",
       "direction": "body",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Отправив естественные потребности и воспользовавшись водой для омовения, вымойте руки с мылом. Для этого сначала намыльте правую руку , взяв в нее мыло, а затем уже правой рукой намыльте левую."
@@ -743,7 +703,6 @@
       "mode": "event",
       "direction": "social",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Прежде чем подойти к людям, занятым беседой, спросите у них разрешения."
@@ -756,7 +715,6 @@
       "mode": "event",
       "direction": "org",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Не ведите личных разговоров (касающихся дел организации) в поездах, автобусах или другом общественном транспорте."
@@ -769,7 +727,6 @@
       "mode": "event",
       "direction": "ethics",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Не берите чужих вещей, не заручившись разрешением их владельца."
@@ -782,7 +739,6 @@
       "mode": "event",
       "direction": "ethics",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Не пользуйтесь вещами, принадлежащими другому человеку ."
@@ -795,7 +751,6 @@
       "mode": "reflection",
       "direction": "social",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Разговаривая, не раньте собеседников резкими или язвительными словами: попробуйте выразить свою мысль иносказательно."
@@ -810,7 +765,6 @@
       "links": [
         "sh.9"
       ],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Не занимайтесь критикой чужих недостатков и ошибок."
@@ -823,7 +777,6 @@
       "mode": "event",
       "direction": "org",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Отправляясь на встречу с официальным представителем, получите предварительное разрешение, послав свою визитную карточку , или заручившись устным согласием."
@@ -836,7 +789,6 @@
       "mode": "event",
       "direction": "ethics",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Воздерживайтесь от чтения чужой корреспонденции личного характера."
@@ -849,7 +801,6 @@
       "mode": "event",
       "direction": "social",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "В разговоре предоставляйте собеседникам возможность высказать свою точку зрения."
@@ -862,7 +813,6 @@
       "mode": "event",
       "direction": "social",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Слушая собеседника, время от времени негромким голосом давайте ему понять, что слушаете внимательно."
@@ -875,7 +825,6 @@
       "mode": "event",
       "direction": "social",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Беседуя с человеком, не отводите от него взгляда и не отворачивайтесь."
@@ -888,7 +837,6 @@
       "mode": "reflection",
       "direction": "body",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Не сидите в «позе заминдара» и не качайте ногой."
@@ -901,7 +849,6 @@
       "mode": "event",
       "direction": "ethics",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Если человек, с которым вы собираетесь заговорить, что-то пишет , не заглядывайте в его бумаги."
@@ -914,7 +861,6 @@
       "mode": "daily",
       "direction": "body",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Не кладите пальцы в рот и не грызите ногти."
@@ -927,7 +873,6 @@
       "mode": "event",
       "direction": "social",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Если во время разговора вы что-то недопоняли, вежливо переспросите собеседника, извинившись при этом."
@@ -940,7 +885,6 @@
       "mode": "event",
       "direction": "social",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Если кто-то справляется о вашем здоровье или делах, сердечно поблагодарите его за заботу ."
@@ -953,7 +897,6 @@
       "mode": "event",
       "direction": "social",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Говорите “доброе утро”, “добрый день/вечер”, “доброй ночи” согласно времени суток."
@@ -966,7 +909,6 @@
       "mode": "event",
       "direction": "social",
       "links": [],
-      "description": "После 21:00; срочная необходимая связь не ограничивается.",
       "target": 1,
       "unit": "times",
       "sourceText": "Не следует ходить в гости или звонить по телефону после 9 часов вечера."
@@ -979,7 +921,6 @@
       "mode": "event",
       "direction": "social",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Если вам предстоит сообщить неприятную новость, начните разговор со слов «простите меня», а затем переходите к делу ."
@@ -992,7 +933,6 @@
       "mode": "daily",
       "direction": "body",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Прежде чем приступить к еде, следует вымыть руки и ноги."
@@ -1005,7 +945,6 @@
       "mode": "reference",
       "direction": "body",
       "links": [],
-      "description": "Справочная норма, без пищевой цели.",
       "target": 1,
       "unit": "times",
       "sourceText": "Употребляйте мед только с водой или в разбавленном виде."
@@ -1018,7 +957,6 @@
       "mode": "event",
       "direction": "social",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Не разговаривайте стоя с тем, кто ест ."
@@ -1031,7 +969,6 @@
       "mode": "event",
       "direction": "body",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Не кашляйте и не чихайте за столом."
@@ -1044,7 +981,6 @@
       "mode": "event",
       "direction": "social",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Не передавайте тарелку с едой ( не предлагайте пищу) левой рукой."
@@ -1057,7 +993,6 @@
       "mode": "event",
       "direction": "body",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Не мойтесь, не принимайте душ и не пейте воду стоя."
@@ -1070,7 +1005,6 @@
       "mode": "event",
       "direction": "body",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Не отправляйте естественные потребности стоя."
@@ -1083,7 +1017,6 @@
       "mode": "reference",
       "direction": "body",
       "links": [],
-      "description": "Справочная норма; не ограничивает прием пищи.",
       "target": 1,
       "unit": "times",
       "sourceText": "Принимайте жидкую пищу , когда активно работает ваша левая ноздря (и ́ да на ́ ди), и твердую пищу , когда правая ноздря (пи ́ нгала на ́ ди) активнее левой."
@@ -1096,7 +1029,6 @@
       "mode": "event",
       "direction": "practice",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Когда более активно работает и ́ да на ́ ди, используйте это время для са ́ дханы."
@@ -1109,7 +1041,6 @@
       "mode": "event",
       "direction": "social",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Подавая стакан с водой, держите его за нижнюю часть."
@@ -1122,7 +1053,6 @@
       "mode": "event",
       "direction": "body",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Прежде чем подать воду , сначала вымойте стакан руками, затем ополосните его уже без помощи рук и только потом наливайте в него воду ."
@@ -1135,7 +1065,6 @@
       "mode": "event",
       "direction": "body",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Если во время еды вы сильно вспотели, оботрите пот носовым платком."
@@ -1148,7 +1077,6 @@
       "mode": "reflection",
       "direction": "ethics",
       "links": [],
-      "description": "Непричинение вреда мыслями, словами и действиями.",
       "target": 1,
       "unit": "times",
       "sourceText": "Ахи ́ мса – непричинение другому вреда или страданий ни мыслью, ни словом, ни действием."
@@ -1161,7 +1089,6 @@
       "mode": "reflection",
       "direction": "ethics",
       "links": [],
-      "description": "Благожелательная правдивость.",
       "target": 1,
       "unit": "times",
       "sourceText": "Са ́ тья – использование мыслей и слов только в благих целях."
@@ -1174,7 +1101,6 @@
       "mode": "reflection",
       "direction": "ethics",
       "links": [],
-      "description": "Отказ от присвоения чужого.",
       "target": 1,
       "unit": "times",
       "sourceText": "Асте ́ я – отказ от желания присвоить себе чужое."
@@ -1187,7 +1113,6 @@
       "mode": "reflection",
       "direction": "practice",
       "links": [],
-      "description": "Восприятие всего как проявления Высшего.",
       "target": 1,
       "unit": "times",
       "sourceText": "Брахмача ́ рья – состояние постоянной погруженности разума в Бра ́ хму ."
@@ -1200,7 +1125,6 @@
       "mode": "reflection",
       "direction": "ethics",
       "links": [],
-      "description": "Осознанность потребления и отсутствие излишеств.",
       "target": 1,
       "unit": "times",
       "sourceText": "Апаригра ́ ха – отказ от излишеств, за исключением самого необходимого для поддержания жизни."
@@ -1219,7 +1143,6 @@
         "clean_bed",
         "clean_space"
       ],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Шауча может быть двух видов: чистота тела и чистота разума. Есть несколько способов для поддержания чистоты разума: добросердечное отношение ко всему сущему , благотворительная деятельность, труд на благо всего общества и верность своему долгу ."
@@ -1232,7 +1155,6 @@
       "mode": "reflection",
       "direction": "self",
       "links": [],
-      "description": "Удовлетворенность тем, что имеешь.",
       "target": 1,
       "unit": "times",
       "sourceText": "Санто ́ ша – это умение довольствоваться тем, что дает жизнь."
@@ -1245,7 +1167,6 @@
       "mode": "reflection",
       "direction": "service",
       "links": [],
-      "description": "Преодоление трудностей ради значимой цели и благополучия других без ущерба здоровью.",
       "target": 1,
       "unit": "times",
       "sourceText": "Та ́ пах – это преодоление трудностей и лишений на пути к цели."
@@ -1260,7 +1181,6 @@
       "links": [
         "svadhyaya"
       ],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Свадхья́я – это изучение и надлежащее осмысление духовной философии."
@@ -1273,7 +1193,6 @@
       "mode": "reflection",
       "direction": "practice",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "И ́ швара пранидха ́ на – это сохранение твердой веры в И ́ швару (космического Управителя) в горе и в радости, в нищете и в благоденствии, а также осознание того, что в любых жизненных ситуациях вы являетесь лишь инструментом в Его руках."
@@ -1288,7 +1207,6 @@
       "links": [
         "sh.14"
       ],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Послушание есть дисциплина, дисциплина есть послушание."
@@ -1301,7 +1219,6 @@
       "mode": "event",
       "direction": "org",
       "links": [],
-      "description": "Учет согласованных обязанностей с сохранением личной ответственности и безопасности.",
       "target": 1,
       "unit": "times",
       "sourceText": "Никаких рассуждений, никакой логики, но подчинение приказу ."
@@ -1314,7 +1231,6 @@
       "mode": "event",
       "direction": "org",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Нужно явиться в назначенное время, без опозданий, когда тебя позвали, если ты не мертв."
@@ -1327,7 +1243,6 @@
       "mode": "reflection",
       "direction": "ethics",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Всегда думай в понятиях Космического Братства и действуй соответственно. Любые сектантские или ограничивающие взгляды (такие как провинциализм, кастизм, коммунализм, национализм) не допустимы."
@@ -1340,7 +1255,6 @@
       "mode": "weekly",
       "direction": "study",
       "links": [],
-      "description": "Периодичность настраивается.",
       "target": 1,
       "unit": "times",
       "sourceText": "Изучение изящных искусств и их развитие – твоя регулярная обязанность."
@@ -1353,7 +1267,6 @@
       "mode": "reflection",
       "direction": "org",
       "links": [],
-      "description": "Качество усилий, а не количество часов или переутомление.",
       "target": 1,
       "unit": "times",
       "sourceText": "Вести тяжелую и работящую жизнь должно стать твоей привычкой."
@@ -1368,7 +1281,6 @@
       "links": [
         "sh.9"
       ],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Никогда не говори о других плохо и никого не очерняй."
@@ -1381,7 +1293,6 @@
       "mode": "reflection",
       "direction": "social",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Вы всегда должны видеть во всем Космическое Братство. Поэтому ваш голос должен быть сладким как мёд. Вы также должны развивать культ гостеприимства."
@@ -1394,7 +1305,6 @@
       "mode": "daily",
       "direction": "practice",
       "links": [],
-      "description": "Учет времени; 30 минут.",
       "target": 30,
       "unit": "minutes",
       "sourceText": "Практиковать маунаврату хотя бы 30 минут в рабочее время каждый день."
@@ -1407,7 +1317,6 @@
       "mode": "daily",
       "direction": "self",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Привычка любого вида интоксикации с сегодняшнего дня недопустима."
@@ -1420,7 +1329,6 @@
       "mode": "reference",
       "direction": "practice",
       "links": [],
-      "description": "Садхана отслеживается отдельно. Прием пищи не зависит от отметок практики.",
       "target": 1,
       "unit": "times",
       "sourceText": "Нет садханы — нет приема пищи."
@@ -1433,7 +1341,6 @@
       "mode": "reflection",
       "direction": "self",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Защищать себя от роскоши и сексуальной слабости."
@@ -1446,7 +1353,6 @@
       "mode": "reflection",
       "direction": "ethics",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Мы все – дети одного Отца и члены одной семьи. Сражаясь против всех сил зла, мы утвердим славу нашего Отца и нашей семьи."
@@ -1461,7 +1367,6 @@
       "links": [
         "p16.14"
       ],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Вспомнить клятвы, прежде чем встать с постели."
@@ -1474,7 +1379,6 @@
       "mode": "daily",
       "direction": "body",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Покинуть свою постель в надлежащее время."
@@ -1493,7 +1397,6 @@
         "p16.6",
         "w.1"
       ],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Утренние обязанности должны быть выполнены до начала дня."
@@ -1508,7 +1411,6 @@
       "links": [
         "sadhana"
       ],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Садхана должна быть сделана в надлежащее время."
@@ -1521,7 +1423,6 @@
       "mode": "event",
       "direction": "social",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Только один человек должен отвечать на один вопрос во время беседы."
@@ -1545,7 +1446,6 @@
         "svadhyaya",
         "yn.10"
       ],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Джама и Нияма должны соблюдаться очень строго."
@@ -1560,7 +1460,6 @@
       "links": [
         "yn.5"
       ],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Необходимо отказаться от всех видов роскоши."
@@ -1573,7 +1472,6 @@
       "mode": "daily",
       "direction": "body",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Всегда носить чистую, но не аристократическую одежду ."
@@ -1586,7 +1484,6 @@
       "mode": "reflection",
       "direction": "self",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Контроль над Садрипу и Астапаша."
@@ -1599,7 +1496,6 @@
       "mode": "reflection",
       "direction": "body",
       "links": [],
-      "description": "Учет самочувствия и пригодных условий сна без необходимости терпеть боль.",
       "target": 1,
       "unit": "times",
       "sourceText": "Спать только на твердом."
@@ -1614,7 +1510,6 @@
       "links": [
         "sh.11"
       ],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Если допущена ошибка, необходимо всегда просить о наказании."
@@ -1629,7 +1524,6 @@
       "links": [
         "sh.5"
       ],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Всегда сохранять самообладание."
@@ -1642,7 +1536,6 @@
       "mode": "reflection",
       "direction": "ethics",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Не быть жадным."
@@ -1655,7 +1548,6 @@
       "mode": "reflection",
       "direction": "social",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Говорить скромно."
@@ -1670,7 +1562,6 @@
       "links": [
         "sh.13"
       ],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Не быть болтливым."
@@ -1685,7 +1576,6 @@
       "links": [
         "p14.10"
       ],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Не употреблять травы-интоксиканты и наркотики."
@@ -1698,7 +1588,6 @@
       "mode": "reflection",
       "direction": "body",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Приспособиться к минимальным условиям, необходимым для жизни."
@@ -1711,7 +1600,6 @@
       "mode": "reflection",
       "direction": "social",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Не говорить громко."
@@ -1726,7 +1614,6 @@
       "links": [
         "p16.1"
       ],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Омывать мочеполовые органы после мочеиспускания."
@@ -1739,7 +1626,6 @@
       "mode": "event",
       "direction": "service",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Быть притягательным для других своей жертвенностью."
@@ -1752,7 +1638,6 @@
       "mode": "event",
       "direction": "service",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Своим примером вдохновлять других быть не жадными."
@@ -1765,7 +1650,6 @@
       "mode": "reflection",
       "direction": "service",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Становясь идеальным человеком, делать других лучше."
@@ -1780,7 +1664,6 @@
       "links": [
         "sh.14"
       ],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Строгое следование дисциплине."
@@ -1795,7 +1678,6 @@
       "links": [
         "sh.4"
       ],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Быть готовым пожертвовать всем в индивидуальной жизни ради идеологии."
@@ -1808,7 +1690,6 @@
       "mode": "reflection",
       "direction": "social",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Не критиковать ни одну страну ."
@@ -1823,7 +1704,6 @@
       "links": [
         "sh.9"
       ],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Не тратить время на критику других."
@@ -1836,7 +1716,6 @@
       "mode": "event",
       "direction": "service",
       "links": [],
-      "description": "Только посильная помощь.",
       "target": 1,
       "unit": "times",
       "sourceText": "Необходимо предлагать что-то за счет сокращения собственных расходов."
@@ -1849,7 +1728,6 @@
       "mode": "event",
       "direction": "service",
       "links": [],
-      "description": "Помощь другим не исключает обращение за собственной поддержкой.",
       "target": 1,
       "unit": "times",
       "sourceText": "Необходимо стремиться уменьшить боль других людей, но не говорить о своих проблемах."
@@ -1862,7 +1740,6 @@
       "mode": "reflection",
       "direction": "self",
       "links": [],
-      "description": "Рефлексия без поощрения страдания или игнорирования здоровья.",
       "target": 1,
       "unit": "times",
       "sourceText": "Принимать все страдания как награду и становиться идеальной дочерью Космического Отца."
@@ -1875,7 +1752,6 @@
       "mode": "event",
       "direction": "org",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Не давать неверных ответов и консультироваться со старшим, чтобы дать правильный."
@@ -1888,7 +1764,6 @@
       "mode": "reflection",
       "direction": "org",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Важна проделанная работа, а не должность. Не нужно прилагать усилий для продвижения, понижения или возвращения на прежнюю должность. Какой бы ни была ваша обязанность, следует выполнять ее с максимальным уважением к работе."
@@ -1901,7 +1776,6 @@
       "mode": "event",
       "direction": "ethics",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Если кто-то оскорбляет нашу идеологию или организацию, не нужно быть сбитым с толку противоположным мнением. Нужно твердо стоять на основах идеологии. Даже если это мнение уважаемого анандамарги, работник должен игнорировать такие вещи. Не нужно верить тому , что противоречит нашей идеологии."
@@ -1916,7 +1790,6 @@
       "links": [
         "sadhana"
       ],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Садхана должна выполняться минимум 4 раза в день."
@@ -1929,7 +1802,6 @@
       "mode": "daily",
       "direction": "practice",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Необходимо вести дневник согласно предписанной системе."
@@ -1947,7 +1819,6 @@
         "p16.12",
         "p16.13"
       ],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Бескомпромиссная твердость и вера в святость Ишты, Адарши, Правил Поведения и Высшего Указания."
@@ -1968,7 +1839,6 @@
         "fin_treasurer",
         "fin_issue_receipt"
       ],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Черные деньги:\nа) Ни один работник не будет держать у себя незадекларированные деньги.\nб) Каждый работник будет отдельно вести запись доходов и расходов – как личных, так и организационных.\nв) В любой момент , когда начальство пожелает , работник должен предоставлять отчет расходов, которые надлежащим образом соотносятся с наличными средствами в их распоряжении.\nг) Любые деньги, полученные в качестве пожертвования, должны быть положены на депозит и могут быть изъяты после того, как подано заявление.\nд) Следует сохранять все чеки.\nе) После того, как были сделаны расходы, следует предоставлять отчеты казначею.\nж) Принимая деньги, работник должен выдать чек/расписку ."
@@ -1981,7 +1851,6 @@
       "mode": "event",
       "direction": "service",
       "links": [],
-      "description": "Если применимо к роли.",
       "target": 1,
       "unit": "times",
       "sourceText": "Старшие работники будут заботиться о своих подчиненных во всех отношениях."
@@ -1994,7 +1863,6 @@
       "mode": "weekly",
       "direction": "org",
       "links": [],
-      "description": "Настраиваемая периодичность.",
       "target": 1,
       "unit": "times",
       "sourceText": "Должна быть быстрота и регулярность в подаче отчетов и сдача согласно предписанной системе."
@@ -2007,7 +1875,6 @@
       "mode": "event",
       "direction": "org",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Необходимо вести все виды офисных записей, инвентаризации и счета."
@@ -2020,7 +1887,6 @@
       "mode": "event",
       "direction": "org",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Программа турне должна соблюдаться без исключений."
@@ -2033,7 +1899,6 @@
       "mode": "reflection",
       "direction": "org",
       "links": [],
-      "description": "Если применимо к роли.",
       "target": 1,
       "unit": "times",
       "sourceText": "Начальство должно заботиться о том, чтобы все работники были эффективно задействованы."
@@ -2046,7 +1911,6 @@
       "mode": "reflection",
       "direction": "social",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Благодаря своему поведению увеличивать количество симпатизирующих нам людей."
@@ -2059,7 +1923,6 @@
       "mode": "event",
       "direction": "org",
       "links": [],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Я никогда не покину свое рабочее место, не передав все свои обязанности ответственному человеку , одобренному моим начальством для этой цели, даже если предполагается, что мое отсутствие будет очень недолгим, за исключением случаев, когда я выполняю указания своего начальства."
@@ -2077,7 +1940,6 @@
         "p16.12",
         "p16.13"
       ],
-      "description": "",
       "target": 1,
       "unit": "times",
       "sourceText": "Бескомпромиссная твердость и вера в святость Ишты, Адарши, Правил Поведения и Высшего Указания"
@@ -2091,7 +1953,6 @@
       "direction": "practice",
       "target": 4,
       "parent": "p16.9",
-      "description": "Четыре отметки в день",
       "links": []
     },
     {
@@ -2101,7 +1962,6 @@
       "direction": "practice",
       "target": 2,
       "parent": "p16.9",
-      "description": "Две отметки в день; с учетом самочувствия",
       "links": []
     },
     {
@@ -2111,7 +1971,6 @@
       "direction": "practice",
       "target": 1,
       "parent": "p16.9",
-      "description": "",
       "links": []
     },
     {
@@ -2121,7 +1980,6 @@
       "direction": "body",
       "target": 1,
       "parent": "p16.9",
-      "description": "",
       "links": []
     },
     {
@@ -2131,7 +1989,6 @@
       "direction": "ethics",
       "target": 1,
       "parent": "p16.9",
-      "description": "",
       "links": []
     },
     {
@@ -2141,7 +1998,6 @@
       "direction": "body",
       "target": 1,
       "parent": "p16.9",
-      "description": "",
       "links": [
         "w.7"
       ]
@@ -2153,7 +2009,6 @@
       "direction": "body",
       "target": 1,
       "parent": "p16.9",
-      "description": "",
       "links": []
     },
     {
@@ -2163,7 +2018,6 @@
       "direction": "body",
       "target": 1,
       "parent": "p16.9",
-      "description": "",
       "links": []
     },
     {
@@ -2173,7 +2027,6 @@
       "direction": "practice",
       "target": 1,
       "parent": "p16.9",
-      "description": "",
       "links": [
         "p16.6"
       ]
@@ -2185,7 +2038,6 @@
       "direction": "service",
       "target": 1,
       "parent": "p16.9",
-      "description": "",
       "links": []
     },
     {
@@ -2195,7 +2047,6 @@
       "direction": "service",
       "target": 1,
       "parent": "p16.9",
-      "description": "Физический труд",
       "links": []
     },
     {
@@ -2205,7 +2056,6 @@
       "direction": "service",
       "target": 1,
       "parent": "p16.9",
-      "description": "Защита",
       "links": []
     },
     {
@@ -2215,7 +2065,6 @@
       "direction": "service",
       "target": 1,
       "parent": "p16.9",
-      "description": "Интеллектуальное служение",
       "links": []
     },
     {
@@ -2225,7 +2074,6 @@
       "direction": "service",
       "target": 1,
       "parent": "p16.9",
-      "description": "Материальные ресурсы",
       "links": []
     },
     {
@@ -2235,7 +2083,6 @@
       "direction": "practice",
       "target": 1,
       "parent": "p16.9",
-      "description": "",
       "links": []
     },
     {
@@ -2245,7 +2092,6 @@
       "direction": "study",
       "target": 1,
       "parent": "p16.9",
-      "description": "Периодичность настраивается",
       "links": []
     },
     {
@@ -2255,7 +2101,6 @@
       "direction": "study",
       "target": 1,
       "parent": "p16.16",
-      "description": "",
       "links": []
     },
     {
@@ -2265,7 +2110,6 @@
       "direction": "org",
       "target": 1,
       "parent": "p16.16",
-      "description": "",
       "links": []
     },
     {
@@ -2275,7 +2119,6 @@
       "direction": "practice",
       "target": 1,
       "parent": "p16.16",
-      "description": "",
       "links": []
     },
     {
@@ -2285,7 +2128,6 @@
       "direction": "practice",
       "target": 1,
       "parent": "p16.16",
-      "description": "",
       "links": []
     },
     {
@@ -2295,7 +2137,6 @@
       "direction": "practice",
       "target": 1,
       "parent": "p16.16",
-      "description": "Применимость настраивается",
       "links": []
     },
     {
@@ -2305,7 +2146,6 @@
       "direction": "org",
       "target": 1,
       "parent": "extra.1",
-      "description": "",
       "links": []
     },
     {
@@ -2315,7 +2155,6 @@
       "direction": "org",
       "target": 1,
       "parent": "extra.1",
-      "description": "",
       "links": []
     },
     {
@@ -2325,7 +2164,6 @@
       "direction": "org",
       "target": 1,
       "parent": "extra.1",
-      "description": "",
       "links": []
     },
     {
@@ -2335,7 +2173,6 @@
       "direction": "org",
       "target": 1,
       "parent": "extra.1",
-      "description": "",
       "links": []
     },
     {
@@ -2345,7 +2182,6 @@
       "direction": "org",
       "target": 1,
       "parent": "extra.1",
-      "description": "",
       "links": []
     },
     {
@@ -2355,7 +2191,6 @@
       "direction": "org",
       "target": 1,
       "parent": "extra.1",
-      "description": "",
       "links": []
     },
     {
@@ -2365,7 +2200,6 @@
       "direction": "org",
       "target": 1,
       "parent": "extra.1",
-      "description": "",
       "links": []
     }
   ]

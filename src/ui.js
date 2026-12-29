@@ -1,7 +1,7 @@
-import { BY_ID, DIRECTIONS, GROUPS, LABELS, MODES, QUESTS, RECORDABLE, REVIEW_LABELS, RULES, SHAOCA, canonicalLeaves } from './rules.js';
+import { BY_ID, DIRECTIONS, GROUPS, LABELS, MODES, QUESTS, RECORDABLE, REVIEW_LABELS, RULES, SHAOCA, TASKS, TRACKING_SECTIONS, canonicalLeaves } from './rules.js';
 import { WEEKDAYS, formatDate, formatDay, formatMonth, formatShort, monthStart, range, shiftDay, weekStart } from './dates.js';
-import { dayLog, elapsedSeconds, entry, hasLog, shaocaOccurrences, statusOf } from './model.js';
-import { due, isQuota, plannedToday, quotaPeriod, scheduleAt } from './schedule.js';
+import { dayLog, entry, events, hasLog, shaocaOccurrences, statusOf } from './model.js';
+import { due, isQuota, plannedToday, quotaPeriod, scheduleAt, trackingSection } from './schedule.js';
 import { obligations, observations, questProgress, summarize } from './analytics.js';
 
 const paths = {
@@ -31,7 +31,7 @@ const paths = {
   list: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v4H9zm0 9h6m-6 4h6"/>',
   leaf: '<path d="M6 17c0-8 5-11 13-12 0 8-3 14-10 14-2 0-3-1-3-2Zm-3 4 10-10"/>',
   search: '<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 4 4"/>',
-  pause: '<path d="M9 5v14m6-14v14"/>', play: '<path d="m8 5 12 7-12 7Z"/>',
+  pause: '<path d="M9 5v14m6-14v14"/>',
   cloud: '<path d="M7 18h11a4 4 0 0 0 .4-8 6 6 0 0 0-11.6 1A3.5 3.5 0 0 0 7 18Z"/>'
 };
 export const icon = (name, classes = '') => `<svg class="icon ${classes}" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -61,7 +61,6 @@ const statusWord = (status, review = false) => (review ? REVIEW_LABELS[status] :
 export const status = (value, review) => `<span class="status ${value}">${statusWord(value, review)}</span>`;
 export const dayWord = count => (count % 100 >= 11 && count % 100 <= 14) ? 'дней' :
   count % 10 === 1 ? 'день' : [2, 3, 4].includes(count % 10) ? 'дня' : 'дней';
-export const digits = seconds => `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
 const options = (values, selected, title) =>
   (title ? '<option value="all">' + esc(title) + '</option>' : '') + Object.entries(values).map(([id, label]) =>
     `<option value="${esc(id)}" ${id === selected ? 'selected' : ''}>${esc(label)}</option>`).join('');
@@ -83,12 +82,14 @@ export function taskRow(context, task, compact = false) {
   const { mode, target } = scheduleAt(state, task.id, selected);
   const mark = statusOf(state, selected, task.id);
   const logged = entry(state, selected, task.id);
-  const timer = task.unit === 'minutes';
-  const quantitative = target > 1 && !timer;
-  const activeTimer = state.timer?.day === selected ? state.timer : null;
-  const sub = task.unit === 'minutes' ? `${logged.count} из ${target} мин` :
-    quantitative ? `${logged.count} из ${target}` : task.id === 'p16.15' ? 'Еженедельная практика' : '';
-  const writable = selected <= today && !['linked', 'reference', 'off', 'reflection', 'event'].includes(mode);
+  const minutes = task.unit === 'minutes';
+  const quantitative = target > 1 && !minutes;
+  const occasions = mode === 'event' ? (task.id === SHAOCA ? shaocaOccurrences(state, selected) : events(state, selected, task.id)) : [];
+  const sub = minutes ? (logged.count ? `${logged.count} из ${target} мин` : `От ${target} мин в рабочее время`) :
+    quantitative ? `${logged.count} из ${target}` : occasions.length ? `${statusWord(mark, true)} · записей ${occasions.length}` :
+      mark === 'unscheduled' ? LABELS.unscheduled : '';
+  const writable = selected <= today && mark !== 'unscheduled' && !['linked', 'reference', 'off', 'event'].includes(mode);
+  const situational = selected <= today && mode === 'event';
   const rowId = attrsId(task.id);
   const title = esc(task.label);
   return `<div class="task-row ${compact ? 'compact' : ''}">
@@ -99,17 +100,32 @@ export function taskRow(context, task, compact = false) {
     ${writable && quantitative ? `<div class="counter">${iconButton('minus', `Убавить: ${task.label}`, 'count', `${rowId} data-delta="-1" ${offIf(logged.count === 0)}`)}
       <b class="counter-display">${logged.count}/${target}</b>
       ${iconButton('plus', `Добавить: ${task.label}`, 'count', `${rowId} data-delta="1" ${offIf(logged.count >= 1440)}`)}</div>` :
-    writable && timer ? `<div class="timer-control">
-      ${iconButton(activeTimer?.started != null ? 'pause' : 'play',
-        activeTimer?.started != null ? 'Приостановить маунаврату' : 'Запустить маунаврату',
-        'timer-toggle', offIf(selected !== today || (state.timer && !activeTimer)))}
-      <button class="timer-open" data-action="detail" ${rowId} aria-label="Таймер маунавраты">
-      ${activeTimer ? '<span data-timer>' + digits(elapsedSeconds(activeTimer)) + '</span>' :
-        mark === 'done' ? icon('check') : `<span>${digits(logged.count * 60)}</span>`}</button></div>` :
-    writable ? `<button class="check-button ${mark}" aria-label="${title}: ${statusWord(mark)}" aria-pressed="${mark === 'done'}"
+    writable ? `<button class="check-button ${mark}" aria-label="${title}: ${statusWord(mark, mode === 'reflection')}" aria-pressed="${mark === 'done'}"
       data-action="toggle" ${rowId}>${icon(mark === 'done' ? 'check' : mark === 'partial' ? 'minus' : mark === 'missed' ? 'close' : 'circle')}</button>` :
+    situational ? iconButton('plus', `Записать: ${task.label}`, 'detail', rowId) :
     status(mark, mode === 'reflection' || mode === 'event')}
   </div>`;
+}
+function trackingList(context, tasks) {
+  const { state, selected, tracking, trackOpen } = context;
+  const groups = { ...GROUPS, practice: 'Практики' };
+  const entries = tasks.filter(task => trackingSection(state, task.id, selected) === tracking);
+  const marked = new Set(['done', 'partial', 'missed', 'na']);
+  return `<section id="tracking" class="stack tracking" aria-labelledby="trackingHeading">
+    <div class="section-title"><h2 id="trackingHeading">Отметки правил</h2></div>
+    <div class="segmented tracking-tabs" role="group" aria-label="Когда отмечать">${Object.entries(TRACKING_SECTIONS).map(([id, title]) =>
+      button(title, 'tracking-mode', `data-mode="${id}" aria-pressed="${tracking === id}"`)).join('')}</div>
+    ${Object.entries(groups).map(([id, name]) => {
+      const group = entries.filter(task => (task.group ?? BY_ID[task.parent]?.group ?? 'practice') === id);
+      if (!group.length) return '';
+      const count = group.filter(task => marked.has(statusOf(state, selected, task.id))).length;
+      const key = `${tracking}:${id}`;
+      return `<details class="panel details-card tracking-group" data-track-group="${key}" ${trackOpen.has(key) ? 'open' : ''}>
+        <summary><strong>${name}</strong><span class="tally" aria-label="Отмечено ${count} из ${group.length}">${count}/${group.length}</span></summary>
+        <div class="practice-list">${group.map(task => isQuota(scheduleAt(state, task.id, selected)) ? quotaRow(context, task) : taskRow(context, task, true)).join('')}</div>
+      </details>`;
+    }).join('') || '<p class="panel empty">В этой группе пока нет правил.</p>'}
+  </section>`;
 }
 function quotaRow(context, task) {
   const { state, selected, today } = context;
@@ -132,11 +148,9 @@ function practiceRing(percent) {
   </div>`;
 }
 export function todayPage(context) {
-  const { state, selected, today, reward, expanded, profile, pagesOnly } = context;
+  const { state, selected, today, reward, profile, pagesOnly } = context;
   const future = selected > today;
-  const planned = plannedToday(state, selected).filter(task => !task.retired);
-  const core = state.settings.core.map(id => planned.find(task => task.id === id)).filter(Boolean);
-  const other = planned.filter(task => !core.includes(task));
+  const core = state.settings.core.map(id => BY_ID[id]).filter(task => task && trackingSection(state, task.id, selected) === 'daily');
   const progress = core.filter(task => statusOf(state, selected, task.id) !== 'na');
   const done = progress.filter(task => statusOf(state, selected, task.id) === 'done').length;
   const quest = questProgress(state, weekStart(selected), today);
@@ -144,11 +158,6 @@ export function todayPage(context) {
   const percent = progress.length ? Math.round(100 * done / progress.length) : null;
   const name = profile?.name || state.settings.displayName;
   const shaoca = shaocaOccurrences(state, selected);
-  const grouped = Object.entries(DIRECTIONS).map(([id, title]) => {
-    const group = other.filter(task => task.direction === id);
-    return group.length ? `<section class="task-group"><h3>${title}</h3>${group.map(task => isQuota(scheduleAt(state, task.id, selected)) ?
-      quotaRow(context, task) : taskRow(context, task, true)).join('')}</section>` : '';
-  }).join('');
   return `<header class="today-header">
     <button class="brand" data-action="today" aria-label="Путь · к текущей дате">${icon('lotus')} <span>Путь</span></button>
     <div class="header-tools">
@@ -173,16 +182,14 @@ export function todayPage(context) {
       </div>
     </section>
     <section class="stack practice-section" aria-label="Практики">
-      <div class="practice-list">${core.map(task => isQuota(scheduleAt(state, task.id, selected)) ? quotaRow(context, task) : taskRow(context, task)).join('') ||
+      <div class="practice-list">${core.map(task => taskRow(context, task)).join('') ||
         '<div class="empty">Основные практики можно выбрать в настройках.</div>'}</div>
-      ${other.length ? `<details class="panel details-card" ${expanded ? 'open' : ''} data-remember="other">
-        <summary>${icon('list')}<strong>Другие действия</strong><span class="tally">${other.length}</span></summary><div class="details-content">${grouped}</div>
-      </details>` : ''}
-    </section>
-    <aside class="stack today-aside" aria-label="Самоанализ и награды">
       ${scheduleAt(state, SHAOCA, selected).mode === 'event' ? `<button class="panel situation-card shaoca-card" data-action="detail" ${attrsId(SHAOCA)}>
         ${icon('drop')}<span><strong>Вьяпака шауча</strong><small>${shaoca.length ? `Отмечено ${shaoca.filter(item => item.status !== 'empty').length} из ${shaoca.length} случаев` : 'Перед практикой, едой и сном'}</small></span>${icon('chevron')}
       </button>` : ''}
+      ${trackingList(context, TASKS.filter(task => !core.includes(task)))}
+    </section>
+    <aside class="stack today-aside" aria-label="Самоанализ и награды">
       <button class="panel journal-card" data-action="tab" data-tab="review">
         <span class="tile-icon">${icon('moon')}</span>
         <span><strong>Вечерний самоанализ</strong><small>${closed ? 'День завершён' : future ? 'Откроется в эту дату' : hasLog(state, selected) && dayLog(state, selected).note ? 'Дневник начат' : 'Подвести итоги дня'}</small></span>${icon('chevron')}
@@ -199,66 +206,20 @@ export function todayPage(context) {
   </div>`;
 }
 
-const reflectionQuestions = {
-  'yn.1': 'Удалось ли мне бережно отнестись к другим?',
-  'yn.2': 'Использовала ли я слова и мысли во благо?',
-  'sh.5': 'Удалось ли мне сохранить самообладание?',
-  'sh.6': 'Как я проявила доброжелательность?',
-  'sh.15': 'Как я отнеслась к своим обязанностям?',
-  'yn.7': 'Что помогло мне ценить то, что есть?',
-  'p16.10': 'Что помогло мне сохранять твердость в Иште?'
-};
-function quickReviewRow(context, task) {
-  const { state, selected, today } = context;
-  if (scheduleAt(state, task.id, selected).mode !== 'reflection') return taskRow(context, task);
-  const mark = statusOf(state, selected, task.id);
-  const question = reflectionQuestions[task.id] ?? task.label;
-  return `<article class="panel quick-review">
-    <button class="quick-question" data-action="detail" ${attrsId(task.id)}>
-      <strong>${esc(question)}</strong><small>${esc(task.label)}</small></button>
-    <div class="status-options quick-statuses" role="group" aria-label="${esc(task.label)}">
-      ${['done', 'partial', 'missed', 'na'].map(value => button(REVIEW_LABELS[value], 'quick-status',
-        `${attrsId(task.id)} data-status="${value}" aria-pressed="${mark === value}" ${offIf(selected > today)}`)).join('')}
-    </div>
-  </article>`;
-}
-export function reviewRows(context) {
-  const { state, selected, reviewAll, reviewQuery, reviewEmpty } = context;
-  const available = RECORDABLE.filter(task => ['reflection', 'event'].includes(scheduleAt(state, task.id, selected).mode));
-  const pool = (reviewAll ? available : state.settings.quick.map(id => available.find(task => task.id === id)).filter(Boolean))
-    .filter(task => matches(task, reviewQuery) && (!reviewEmpty || statusOf(state, selected, task.id) === 'empty'));
-  if (!pool.length) return '<p class="panel empty">Подходящих вопросов нет.</p>';
-  if (!reviewAll) return pool.map(task => quickReviewRow(context, task)).join('');
-  return Object.entries(DIRECTIONS).map(([id, title]) => {
-    const tasks = pool.filter(task => task.direction === id);
-    return tasks.length ? `<details class="panel details-card" ${reviewQuery || reviewEmpty ? 'open' : ''}>
-      <summary><strong>${title}</strong><span class="tally">${tasks.length}</span></summary>
-      <div class="details-content">${tasks.map(task => taskRow(context, task, true)).join('')}</div></details>` : '';
-  }).join('');
-}
 export function reviewPage(context) {
-  const { state, selected, today, reviewAll, reviewQuery, reviewEmpty } = context;
+  const { state, selected, today } = context;
   const log = dayLog(state, selected);
   const future = selected > today;
   return `${basicHeader('Самоанализ', formatDay(selected))}
-    <div class="two-col">
-      <section class="panel journal-editor stack">
-        <div class="split"><h2>Дневник</h2>${log.closed ? status('done').replace('Выполнено', 'День завершён') : ''}</div>
-        <label for="journal">Что получилось? Что я поняла? Что хочу изменить?</label>
-        <textarea id="journal" maxlength="20000" rows="8" ${offIf(future)}>${esc(log.note)}</textarea>
-        <div class="split wrap"><small data-save-status>${future ? 'Предстоящий день' : 'Автосохранение'}</small>
-          ${button(log.closed ? 'Открыть для правок' : 'Завершить день', 'close-day', offIf(future), 'primary')}</div>
-        ${button(state.pauses[selected] ? 'Снять паузу' : 'Пауза серии на этот день', 'pause-day', '', 'text-button')}
-      </section>
-      <section class="stack">
-        <div class="section-title"><h2>Вопросы дня</h2></div>
-        <div class="segmented">${button('Быстрый режим', 'review-mode', `data-mode="quick" aria-pressed="${!reviewAll}"`)}
-          ${button('Все правила', 'review-mode', `data-mode="all" aria-pressed="${reviewAll}"`)}</div>
-        ${reviewAll ? `<input type="search" id="reviewQuery" aria-label="Поиск вопросов" placeholder="Поиск вопросов" value="${esc(reviewQuery)}">
-          <label class="inline-field"><input type="checkbox" id="reviewEmpty" ${reviewEmpty ? 'checked' : ''}> Только неотмеченные</label>` : ''}
-        <div id="reviewRows" class="stack tight">${reviewRows(context)}</div>
-      </section>
-    </div>`;
+    <section class="panel journal-editor stack">
+      <div class="split"><h2>Дневник</h2>${log.closed ? status('done').replace('Выполнено', 'День завершён') : ''}</div>
+      <label for="journal">Запись дня</label>
+      <textarea id="journal" maxlength="20000" rows="8" ${offIf(future)}>${esc(log.note)}</textarea>
+      <div class="split wrap"><small data-save-status>${future ? 'Предстоящий день' : 'Автосохранение'}</small>
+        ${button(log.closed ? 'Открыть для правок' : 'Завершить день', 'close-day', offIf(future), 'primary')}</div>
+      <div class="inline wrap">${button('К отметкам правил', 'go-tracking')}
+        ${button(state.pauses[selected] ? 'Снять паузу' : 'Пауза серии на этот день', 'pause-day', '', 'text-button')}</div>
+    </section>`;
 }
 
 export function calendarPage(context) {
@@ -403,7 +364,7 @@ export function weekStrip(state, key) {
 }
 function matches(task, query) {
   const text = query.trim().toLocaleLowerCase('ru').replaceAll('ё', 'е');
-  return !text || [task.id, task.title, task.sourceText, task.description, GROUPS[task.group], task.n]
+  return !text || [task.id, task.title, task.label, task.sourceText, task.description, GROUPS[task.group], task.n]
     .join(' ').toLocaleLowerCase('ru').replaceAll('ё', 'е').includes(text);
 }
 export function rulesRows(context) {
@@ -421,7 +382,7 @@ export function rulesRows(context) {
       const mode = scheduleAt(state, task.id, selected).mode;
       const number = task.group === 'yn' ? (task.n <= 5 ? 'Я' + task.n : 'Н' + (task.n - 5)) : task.n;
       return `<button class="rule-row" data-action="detail" ${attrsId(task.id)}><span class="rule-number">${number}</span>
-        <span><strong>${esc(task.title)}</strong><small>${MODES[mode]} · ${DIRECTIONS[task.direction]}</small></span>
+        <span><strong>${esc(task.label)}</strong><small>${MODES[mode]} · ${DIRECTIONS[task.direction]}</small></span>
         ${status(statusOf(state, selected, task.id))}${icon('chevron')}</button>`;
     }).join('')}</div></section>`;
   }).join('') || '<p class="panel empty">Подходящих правил нет.</p>'}`;

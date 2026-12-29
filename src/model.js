@@ -1,4 +1,4 @@
-import { BY_ID, CORE, QUICK, PLAN_MODES, TEXT_LIMIT, SHAOCA, SHAOCA_EVENTS, SHAOCA_PRACTICES } from './rules.js';
+import { BY_ID, CORE, PLAN_MODES, TEXT_LIMIT, SHAOCA, SHAOCA_EVENTS, SHAOCA_PRACTICES } from './rules.js';
 import { dateKey, isDay, isTime, localTime, zone } from './dates.js';
 import { due, isQuota, scheduleAt } from './schedule.js';
 
@@ -11,7 +11,7 @@ export const events = (state, key, id) => dayLog(state, key).situations[id] ?? [
 export const initialState = (today = dateKey()) => ({
   version: VERSION, created: today, logs: {}, spiritualDates: {}, reviews: {}, pauses: {}, timer: null,
   settings: {
-    schedules: {}, core: [...CORE], quick: [...QUICK], quests: {},
+    schedules: {}, core: [...CORE], quick: [], quests: {},
     reminders: { enabled: false, morning: '05:20', evening: '20:30', quietStart: '22:00', quietEnd: '05:00' },
     animate: true, rewards: true
   }
@@ -55,13 +55,14 @@ export function changeCount(state, key, id, count, time = localTime(), today = d
 export function setStatus(state, key, id, status, today = dateKey()) {
   if (!BY_ID[id] || !STATUSES.includes(status)) return false;
   const { target } = scheduleAt(state, id, key);
-  if (target > 1 && status === 'done') return false;
+  const minutes = BY_ID[id].unit === 'minutes';
+  if (target > 1 && status === 'done' && !minutes) return false;
   const current = entry(state, key, id);
   const partial = status === 'partial' ? Math.min(current.count, target - 1) : 0;
   return updateEntry(state, key, id, {
     status, target,
-    count: status === 'done' ? 1 : partial,
-    times: status === 'done' ? (current.times.length ? current.times : [timeStamp()]) : current.times.slice(0, partial)
+    count: status === 'done' ? (minutes ? Math.max(current.count, target) : 1) : partial,
+    times: minutes ? [] : status === 'done' ? (current.times.length ? current.times : [timeStamp()]) : current.times.slice(0, partial)
   }, today);
 }
 export function editTime(state, key, id, index, time, today = dateKey()) {
@@ -147,26 +148,8 @@ function rollUp(values) {
   if (relevant.every(status => status === 'missed')) return 'missed';
   return 'partial';
 }
-const minuteOfDay = time => Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
-function slotStatus(state, key) {
-  const base = statusOf(state, key, 'sadhana');
-  if (['na', 'off', 'empty', 'unscheduled'].includes(base)) return base;
-  const { slots, target } = scheduleAt(state, 'sadhana', key);
-  const unmatched = entry(state, key, 'sadhana').times.filter(item => !item.legacyTime)
-    .map(item => minuteOfDay(item.time)).sort((a, b) => a - b);
-  if (slots.length !== target) return 'partial';
-  const matches = slots.map(minuteOfDay).sort((a, b) => a - b).filter(start => {
-    const index = unmatched.findIndex(value => value >= start && value < start + 60);
-    if (index < 0) return false;
-    unmatched.splice(index, 1);
-    return true;
-  }).length;
-  return matches === target ? 'done' : matches ? 'partial' : 'missed';
-}
 export function statusOf(state, key, id) {
   const task = BY_ID[id];
-  if (task.relationship === 'journal') return significant(dayLog(state, key).note) ? 'done' : 'empty';
-  if (task.relationship === 'timing') return slotStatus(state, key);
   if (task.mode === 'linked') {
     const statuses = task.links.map(link => statusOf(state, key, link));
     return task.relationship === 'same_action' ? statuses[0] : rollUp(statuses);
@@ -180,25 +163,4 @@ export function statusOf(state, key, id) {
   const result = entry(state, key, id).status;
   return result === 'empty' && PLAN_MODES.includes(schedule.mode) && !isQuota(schedule) && !due(state, id, key)
     ? 'unscheduled' : result;
-}
-
-export const elapsedSeconds = (timer, now = Date.now()) => {
-  if (!timer) return 0;
-  return timer.seconds + (timer.started === null ? 0 : Math.max(0, Math.floor((now - timer.started) / 1000)));
-};
-export function toggleTimer(state, key, now = Date.now(), today = dateKey()) {
-  if (key !== today || scheduleAt(state, 'p14.9', key).mode === 'off') return false;
-  if (state.timer && state.timer.day !== key) return false;
-  if (!state.timer) state.timer = { day: key, started: now, seconds: 0 };
-  else if (state.timer.started === null) state.timer.started = now;
-  else state.timer = { day: key, started: null, seconds: elapsedSeconds(state.timer, now) };
-  return true;
-}
-export function finishTimer(state, now = Date.now(), today = dateKey()) {
-  if (!state.timer) return false;
-  const key = state.timer.day;
-  const minutes = Math.floor(elapsedSeconds(state.timer, now) / 60);
-  if (!minutes || !changeCount(state, key, 'p14.9', Math.min(1440, entry(state, key, 'p14.9').count + minutes), localTime(), today)) return false;
-  state.timer = null;
-  return true;
 }

@@ -20,7 +20,7 @@ async function enterCloudCredentials(page, name) {
   else await personalCode.fill(password);
 }
 
-test('phone: marks, compound rules, persisted timer, reflection, calendars and analytics', async ({ page }) => {
+test('phone: marks, source text, rule categories, diary, calendars and analytics', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.setViewportSize({ width: 390, height: 844 });
@@ -30,26 +30,33 @@ test('phone: marks, compound rules, persisted timer, reflection, calendars and a
   await page.getByRole('button', { name: 'Добавить: Садхана' }).click();
   await expect(page.getByText('1/4', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: '5 XP', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Таймер маунавраты' }).click();
-  await page.getByRole('button', { name: 'Начать', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Пауза', exact: true })).toBeVisible();
+  const maunavrata = page.getByRole('button', { name: /^Маунаврата: / });
+  await maunavrata.click();
+  await expect(maunavrata).toHaveAttribute('aria-pressed', 'true');
   await page.reload();
-  await page.getByRole('button', { name: 'Таймер маунавраты' }).click();
-  await expect(page.getByRole('button', { name: 'Пауза', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Пауза', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Продолжить', exact: true })).toBeVisible();
-  await page.getByLabel('Минуты', { exact: true }).fill('30');
-  await page.getByRole('button', { name: 'Сохранить количество' }).click();
-  await expect(page.getByRole('dialog').locator('.label-line .status.done')).toBeVisible();
+  await expect(maunavrata).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: /таймер маунавраты/i })).toHaveCount(0);
+  const tracking = page.getByRole('region', { name: 'Отметки правил' });
+  await tracking.getByText('Яма и Нияма', { exact: true }).click();
+  await tracking.getByRole('button', { name: 'Ахимса', exact: true }).click();
+  const details = page.getByRole('dialog');
+  await expect(details.getByText(/ни мыслью, ни словом, ни действием/)).toBeVisible();
+  await details.getByRole('button', { name: 'Соблюдала', exact: true }).click();
+  await closeDialog(page).click();
+  await expect(tracking.getByRole('button', { name: 'Ахимса: Соблюдала' })).toBeVisible();
+  await expect(tracking.getByText(/Удалось ли мне бережно/)).toHaveCount(0);
+  await tracking.getByRole('button', { name: 'По расписанию', exact: true }).click();
+  await tracking.getByText('16 пунктов', { exact: true }).click();
+  await expect(tracking.getByRole('button', { name: /^Дхармачакра/ }).first()).toBeVisible();
+  await tracking.getByRole('button', { name: 'По ситуации', exact: true }).click();
+  await tracking.getByText('16 пунктов', { exact: true }).click();
+  await tracking.getByRole('button', { name: 'Саттвичная пища', exact: true }).click();
+  await expect(details.getByText(/не больше 4 категорий/)).toBeVisible();
+  await expect(details.getByRole('button', { name: 'Добавить ситуацию' })).toBeVisible();
   await closeDialog(page).click();
   await page.getByRole('button', { name: /^Вечерний самоанализ/ }).click();
-  await page.getByRole('button', { name: 'Завершить день' }).click();
-  await expect(page.locator('#toast')).toContainText('Добавьте заметку');
-  const quickMark = page.getByRole('group', { name: 'Самоконтроль', exact: true })
-    .getByRole('button', { name: 'Частично', exact: true });
-  await quickMark.click();
-  await expect(quickMark).toHaveAttribute('aria-pressed', 'true');
-  await page.getByLabel('Что получилось?').fill('Отметила практики и подумала о прошедшем дне.');
+  await expect(page.getByText('Вопросы дня')).toHaveCount(0);
+  await page.getByLabel('Запись дня').fill('Отметила практики и подумала о прошедшем дне.');
   await page.getByRole('button', { name: 'Завершить день' }).click();
   await expect(page.getByRole('button', { name: 'Открыть для правок' })).toBeVisible();
   await todayButton(page).click();
@@ -79,7 +86,7 @@ test('export, import and two distinct situations; offline reload keeps records',
   await page.getByLabel('Комментарий').fill('Первая ситуация');
   await page.getByRole('button', { name: 'Добавить ситуацию' }).click();
   await expect(page.getByText('Первая ситуация', { exact: true })).toBeVisible();
-  await page.getByLabel('Как прошло').selectOption('missed');
+  await page.getByLabel('Статус').selectOption('missed');
   await page.getByLabel('Комментарий').fill('Вторая ситуация');
   await page.getByRole('button', { name: 'Добавить ситуацию' }).click();
   await expect(page.getByText('Вторая ситуация', { exact: true })).toBeVisible();
@@ -156,7 +163,7 @@ test('two browsers: sign in, remember the session, sync and isolate a different 
   await b.reload();
   await expect(b.getByRole('button', { name: '5 XP', exact: true })).toBeVisible();
   await b.getByRole('button', { name: 'Вечерний самоанализ' }).click();
-  await b.getByLabel('Что получилось?').fill('Заметка со второго устройства');
+  await b.getByLabel('Запись дня').fill('Заметка со второго устройства');
   await b.getByRole('button', { name: 'Завершить день' }).click();
   await expect(b.getByText('Синхронизировано')).toBeVisible();
   await a.getByRole('button', { name: 'Настройки' }).click();
@@ -233,7 +240,7 @@ test('Вьяпака шауча is linked to each repetition and supports severa
   await shaoca.getByRole('button', { name: 'Добавить отметку' }).click();
   await expect(shaoca.locator('.history-entry strong').getByText('Перед приёмом пищи · 08:15 · Выполнено', { exact: true })).toBeVisible();
   await shaoca.getByLabel('Время', { exact: true }).fill('12:25');
-  await shaoca.getByLabel('Как прошло').selectOption('empty');
+  await shaoca.getByLabel('Статус').selectOption('empty');
   await shaoca.getByRole('button', { name: 'Добавить отметку' }).click();
   await expect(shaoca.locator('.history-entry strong').getByText('Перед приёмом пищи · 12:25 · Не отмечено', { exact: true })).toBeVisible();
   await closeDialog(page).click();

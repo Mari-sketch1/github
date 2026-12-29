@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BY_ID, RULES, RULE_REVISION_DAY, SHAOCA, SUBTASKS, TASKS, canonicalLeaves } from '../src/rules.js';
+import { BY_ID, RULES, RULE_REVISION_DAY, SHAOCA, SUBTASKS, TASKS, TRACKING_REVISION_DAY, canonicalLeaves } from '../src/rules.js';
 import { dateKey, dayDistance, isDay, weekStart } from '../src/dates.js';
-import { changeSchedule, due, plannedToday, quotaPeriod, scheduleAt } from '../src/schedule.js';
+import { changeSchedule, due, plannedToday, quotaPeriod, scheduleAt, trackingSection } from '../src/schedule.js';
 import {
-  changeCount, closeDay, editTime, elapsedSeconds, entry, finishTimer, initialState, saveEvent,
-  markPracticeShaoca, setStatus, shaocaOccurrences, statusOf, toggleTimer, writeJournal
+  changeCount, closeDay, editTime, entry, initialState, saveEvent,
+  markPracticeShaoca, setStatus, shaocaOccurrences, statusOf, writeJournal
 } from '../src/model.js';
 import { obligations, observations, questProgress, rewards, summarize } from '../src/analytics.js';
 import { readBackup, validate } from '../src/backup.js';
@@ -44,13 +44,18 @@ test('links resolve, do not form cycles and resolve a unique set of canonical le
   assert.deepEqual(canonicalLeaves('p16.16').filter(id => id === 'sadhana'), ['sadhana']);
 });
 
-test('reference positions cannot enter the plan or earn points; linked aliases share one reward', () => {
+test('all applicable rules are trackable; explicit exceptions and shared rewards are preserved', () => {
   const snap = state();
-  for (const id of ['p16.2', 'p16.7', 'p16.8', 'soc.30', 'soc.36', 'p14.11']) {
-    assert.equal(statusOf(snap, monday, id), 'reference');
-    assert.equal(setStatus(snap, monday, id, 'done', horizon), false);
+  assert.equal(statusOf(snap, monday, 'p16.2'), 'reference');
+  assert.equal(setStatus(snap, monday, 'p16.2', 'done', horizon), false);
+  assert.deepEqual(TASKS.filter(task => trackingSection(snap, task.id, TRACKING_REVISION_DAY) === null).map(task => task.id), ['p16.2', 'tandava']);
+  for (const id of ['p16.7', 'p16.8', 'soc.30', 'soc.36', 'p14.11']) {
     assert.ok(!due(snap, id, monday));
+    assert.equal(trackingSection(snap, id, monday), 'event');
+    assert.ok(saveEvent(snap, monday, id, { status: 'done', time: '10:00', note: '' }, horizon));
+    assert.equal(statusOf(snap, monday, id), 'done');
   }
+  assert.equal(rewards(snap, horizon).xp, 0);
   setStatus(snap, monday, 'p16.14', 'done', horizon);
   assert.equal(statusOf(snap, monday, 'p14.14'), 'done');
   assert.equal(setStatus(snap, monday, 'p14.14', 'done', horizon), false);
@@ -69,7 +74,7 @@ test('related ethics rules remain separate; unknown required components prevent 
   assert.equal(statusOf(snap, monday, 'p16.9'), 'empty');
 });
 
-test('four sad­hana moments, target, time slots, excess repetitions and correction', () => {
+test('four sad­hana moments, manual timing assessment, excess repetitions and correction', () => {
   const snap = state();
   changeSchedule(snap, 'sadhana', { slots: ['06:00', '12:00', '18:00', '21:00'] }, monday);
   for (const [index, time] of ['06:10', '12:05', '18:20', '21:00'].entries()) {
@@ -77,8 +82,10 @@ test('four sad­hana moments, target, time slots, excess repetitions and correct
   }
   assert.equal(entry(snap, monday, 'sadhana').times.length, 4);
   assert.equal(statusOf(snap, monday, 'w.35'), 'done');
-  assert.equal(statusOf(snap, monday, 'w.3'), 'done');
+  assert.equal(statusOf(snap, monday, 'w.3'), 'empty');
   editTime(snap, monday, 'sadhana', 0, '10:00', horizon);
+  assert.equal(entry(snap, monday, 'sadhana').times[0].time, '10:00');
+  setStatus(snap, monday, 'w.3', 'partial', horizon);
   assert.equal(statusOf(snap, monday, 'w.3'), 'partial');
   assert.equal(statusOf(snap, monday, 'p16.9'), 'partial');
   changeCount(snap, monday, 'sadhana', 5, '22:30', horizon);
@@ -148,18 +155,18 @@ test('situations support separate occurrences, absence and no plan denominator',
   assert.equal(rewards(snap, horizon).xp, 0);
 });
 
-test('timer persists, pauses, adds minutes and recalculates rewards after correction', () => {
+test('maunavrata can be marked directly and previously saved minutes stay intact', () => {
   const today = dateKey();
   const snap = initialState(today);
-  const started = Date.now() - 1800000;
-  toggleTimer(snap, today, started);
+  changeCount(snap, today, 'p14.9', 18);
+  snap.timer = { day: today, started: null, seconds: 900 };
   const reopened = readBackup(JSON.stringify(snap));
-  toggleTimer(reopened, today, started + 1800000);
-  assert.equal(elapsedSeconds(reopened.timer, started + 2000000), 1800);
-  assert.ok(finishTimer(reopened, started + 2000000));
+  assert.equal(entry(reopened, today, 'p14.9').count, 18);
+  assert.equal(statusOf(reopened, today, 'p14.9'), 'partial');
+  assert.ok(setStatus(reopened, today, 'p14.9', 'done'));
   assert.equal(entry(reopened, today, 'p14.9').count, 30);
   assert.equal(rewards(reopened).xp, 5);
-  changeCount(reopened, today, 'p14.9', 18);
+  assert.ok(setStatus(reopened, today, 'p14.9', 'empty'));
   assert.equal(rewards(reopened).xp, 0);
 });
 

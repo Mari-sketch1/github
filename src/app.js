@@ -1,16 +1,16 @@
-import { BY_ID, QUESTS } from './rules.js';
+import { BY_ID, QUESTS, TRACKING_SECTIONS } from './rules.js';
 import { dateKey, formatDay, isDay, isTime, localTime, monthStart, shiftDay, shiftMonth, weekStart } from './dates.js';
 import { changeSchedule, plannedToday, scheduleAt } from './schedule.js';
 import {
-  changeCount, closeDay, dayLog, deleteEvent, editTime, elapsedSeconds, entry, finishTimer, hasReflection,
-  initialState, markPracticeShaoca, saveEvent, setStatus, significant, statusOf, toggleTimer, updateEntry, writeJournal
+  changeCount, closeDay, dayLog, deleteEvent, editTime, entry, hasReflection,
+  initialState, markPracticeShaoca, saveEvent, setStatus, significant, statusOf, updateEntry, writeJournal
 } from './model.js';
 import { obligations, rewards, summarize } from './analytics.js';
 import { readBackup, validate } from './backup.js';
 import { forgetProfile, guest, lastProfile, loadProfile, remember, saveProfile } from './storage.js';
 import { api, equal, mergeSnapshots } from './sync.js';
 import {
-  analyticsPage, button, calendarPage, digits, esc, nav, reviewPage, reviewRows, rulesPage, rulesRows,
+  analyticsPage, button, calendarPage, esc, nav, reviewPage, rulesPage, rulesRows,
   situationResults, todayPage
 } from './ui.js';
 import { authScreen, detailDialog, heading, localProfileDialog, rewardsDialog, settingsDialog, situationDialog } from './dialogs.js';
@@ -41,10 +41,8 @@ let detailId = null;
 let editingEvent = null;
 let scheduleDraft = null;
 let ruleFilters = emptyFilters();
-let reviewAll = false;
-let reviewEmpty = false;
-let reviewQuery = '';
-let expanded = false;
+let tracking = 'daily';
+const trackOpen = new Set();
 let filters = { period: 'month', from: month, to: selected, source: false };
 let installPrompt = null;
 let syncLabel = 'Сохранено на этом устройстве';
@@ -60,8 +58,8 @@ const reminded = new Set();
 
 const state = () => documentState.state;
 const context = () => ({
-  state: state(), selected, today: dateKey(), month, reward: rewards(state()), expanded, filters, profile, syncLabel,
-  ruleFilters, reviewAll, reviewEmpty, reviewQuery, installPrompt, scheduleDraft, pagesOnly
+  state: state(), selected, today: dateKey(), month, reward: rewards(state()), filters, profile, syncLabel,
+  ruleFilters, tracking, trackOpen, installPrompt, scheduleDraft, pagesOnly
 });
 function notify(message) {
   toast.textContent = message;
@@ -106,7 +104,6 @@ function selectDay(key) {
   if (!isDay(key)) return;
   selected = key;
   month = monthStart(key);
-  expanded = false;
   scheduleDraft = null;
   render();
 }
@@ -134,7 +131,7 @@ function showModal(type, redraw = false) {
       const result = summarize(obligations(state(), week, shiftDay(week, 6)));
       return `${heading('Недельный итог', formatDay(week) + ' — ' + formatDay(shiftDay(week, 6)))}
         <p class="muted">Выполнено ${result.done} из ${result.plan}. Отмечено ${result.marked} действий.</p>
-        <form class="stack" data-form="week"><label class="field">Что получилось? Что требует внимания? Какая цель на следующую неделю?
+        <form class="stack" data-form="week"><label class="field">Запись за неделю
         <textarea name="note" rows="6" maxlength="20000">${esc(state().reviews[week])}</textarea></label>
         <button class="button primary" type="submit" ${selected > dateKey() && week > weekStart(dateKey()) ? 'disabled' : ''}>Сохранить итог</button></form>`;
     },
@@ -307,10 +304,6 @@ function download(snapshot, suffix = '') {
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-function refreshReview() {
-  const target = document.querySelector('#reviewRows');
-  if (target) target.innerHTML = reviewRows(context());
-}
 function refreshRules() {
   const target = document.querySelector('#rulesRows');
   if (target) target.innerHTML = rulesRows(context());
@@ -354,9 +347,15 @@ const actions = {
   spiritual: () => showModal('spiritual'),
   'weekly-review': () => showModal('week'),
   'remove-spiritual': async (_, day) => { await mutate(draft => { delete draft.spiritualDates[day]; }); closeModal(); },
-  'review-mode': ({ mode }) => { reviewAll = mode === 'all'; render(); },
+  'go-tracking': () => { navigate('today'); document.querySelector('#tracking').scrollIntoView(); },
+  'tracking-mode': ({ mode }) => {
+    if (!Object.hasOwn(TRACKING_SECTIONS, mode)) return;
+    tracking = mode;
+    render();
+    root.querySelector(`[data-action="tracking-mode"][data-mode="${mode}"]`)?.focus({ preventScroll: true });
+  },
   'close-day': async (_, day) => {
-    if (!dayLog(state(), day).closed && !hasReflection(state(), day)) return notify('Добавьте заметку, ответ самоанализа или ситуацию.');
+    if (!dayLog(state(), day).closed && !hasReflection(state(), day)) return notify('Добавьте заметку, отметку правила или ситуацию.');
     const closed = !dayLog(state(), day).closed;
     if (await mutate(draft => closeDay(draft, day, closed)) && !state().settings.rewards) notify(closed ? 'День завершён' : 'День открыт для правок');
   },
@@ -367,15 +366,8 @@ const actions = {
   toggle: ({ id }, day) => mutate(draft => setStatus(draft, day, id, statusOf(draft, day, id) === 'done' ? 'empty' : 'done')),
   count: ({ id, delta }, day) => mutate(draft => changeCount(draft, day, id, entry(draft, day, id).count + Number(delta))),
   status: ({ status: value }, day, id) => mutate(draft => setStatus(draft, day, id, value)),
-  'quick-status': ({ id, status: value }, day) => mutate(draft =>
-    setStatus(draft, day, id, statusOf(draft, day, id) === value ? 'empty' : value)),
   'edit-event': ({ event }) => { editingEvent = event || null; showModal('detail', true); },
   'delete-event': ({ event }, day, id) => mutate(draft => deleteEvent(draft, day, id, event)),
-  'timer-toggle': (_, day) => mutate(draft => toggleTimer(draft, day)),
-  'timer-save': async () => {
-    if (!await mutate(draft => finishTimer(draft))) notify('Для записи нужна хотя бы одна минута.');
-  },
-  'timer-reset': () => mutate(draft => { draft.timer = null; }),
   period: ({ period }) => {
     const today = dateKey();
     const from = { week: weekStart(today), month: monthStart(today), quarter: shiftMonth(today, -2),
@@ -453,7 +445,10 @@ document.addEventListener('click', event => {
 });
 dialog.addEventListener('close', () => { if (!dialog.open) closeModal(); });
 root.addEventListener('toggle', event => {
-  if (event.target.dataset.remember === 'other') expanded = event.target.open;
+  const { trackGroup } = event.target.dataset;
+  if (!trackGroup) return;
+  if (event.target.open) trackOpen.add(trackGroup);
+  else trackOpen.delete(trackGroup);
 }, true);
 document.addEventListener('input', event => {
   const target = event.target;
@@ -461,9 +456,6 @@ document.addEventListener('input', event => {
   if (id === 'ruleQuery') {
     ruleFilters.query = value;
     refreshRules();
-  } else if (id === 'reviewQuery') {
-    reviewQuery = value;
-    refreshReview();
   } else if (id === 'situationQuery') {
     document.querySelector('#situationResults').innerHTML = situationResults(context(), value);
   } else if (id === 'journal' || id === 'entryNote') {
@@ -480,8 +472,7 @@ function parseSchedule(form, previous) {
   return {
     ...previous, mode: String(form.get('mode')), days: form.has('day') ? form.getAll('day').map(Number) : previous.days,
     every: Number(form.get('every') ?? previous.every), monthday: Number(form.get('monthday') ?? previous.monthday),
-    quota: Number(form.get('quota') ?? previous.quota), target: Number(form.get('target') ?? previous.target),
-    slots: form.has('slots') ? String(form.get('slots')).trim().split(/\s+/).filter(Boolean) : previous.slots
+    quota: Number(form.get('quota') ?? previous.quota), target: Number(form.get('target') ?? previous.target)
   };
 }
 document.addEventListener('change', event => {
@@ -490,9 +481,6 @@ document.addEventListener('change', event => {
   if (target.dataset.ruleFilter) {
     ruleFilters[target.dataset.ruleFilter] = value;
     refreshRules();
-  } else if (id === 'reviewEmpty') {
-    reviewEmpty = target.checked;
-    refreshReview();
   } else if (id === 'from' || id === 'to') {
     if (!isDay(value) || value > dateKey()) return render();
     filters = { ...filters, [id]: value, period: 'custom' };
@@ -595,10 +583,6 @@ const forms = {
     closeModal();
   },
   core: form => mutate(draft => { draft.settings.core = [...form.keys()]; }),
-  quick: form => {
-    if ([...form.keys()].length > 8) return notify('Выберите до восьми вопросов.');
-    return mutate(draft => { draft.settings.quick = [...form.keys()]; });
-  },
   preferences: form => mutate(draft => {
     const enabled = form.has('enabled');
     draft.settings.animate = form.has('animate');
@@ -659,8 +643,6 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') scheduleSync(0);
 });
 setInterval(() => {
-  const clock = digits(elapsedSeconds(state().timer));
-  document.querySelectorAll('[data-timer]').forEach(node => { if (node.textContent !== clock) node.textContent = clock; });
   const now = dateKey();
   if (lastDay !== now && rendered && !showAuth) {
     if (selected === lastDay) { selected = now; month = monthStart(now); }
