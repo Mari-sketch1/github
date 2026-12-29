@@ -199,6 +199,7 @@ test('PWA manifest is installable in Chromium and a future day cannot be marked'
   await page.evaluate(() => navigator.serviceWorker.ready);
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
   const cdp = await page.context().newCDPSession(page);
+  await expect(page.locator('link[rel="manifest"]')).toHaveAttribute('crossorigin', 'use-credentials');
   const manifest = await cdp.send('Page.getAppManifest');
   expect(manifest.errors).toEqual([]);
   expect(JSON.parse(manifest.data)).toMatchObject({ id: './', start_url: './', scope: './', display: 'standalone' });
