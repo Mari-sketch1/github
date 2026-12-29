@@ -13,7 +13,7 @@ import {
   analyticsPage, button, calendarPage, esc, nav, reviewPage, rulesPage, rulesRows,
   situationResults, todayPage
 } from './ui.js';
-import { authScreen, detailDialog, heading, localProfileDialog, rewardsDialog, settingsDialog, situationDialog } from './dialogs.js';
+import { authScreen, detailDialog, heading, installDialog, localProfileDialog, rewardsDialog, settingsDialog, situationDialog } from './dialogs.js';
 
 const root = document.querySelector('#app');
 const dialog = document.querySelector('#dialog');
@@ -44,7 +44,10 @@ let ruleFilters = emptyFilters();
 let tracking = 'daily';
 const trackOpen = new Set();
 let filters = { period: 'month', from: month, to: selected, source: false };
+const standaloneMode = matchMedia('(display-mode: standalone)');
 let installPrompt = null;
+let installing = false;
+let installedDuringSession = false;
 let syncLabel = 'Сохранено на этом устройстве';
 let conflict = null;
 let pendingImport = null;
@@ -59,7 +62,7 @@ const reminded = new Set();
 const state = () => documentState.state;
 const context = () => ({
   state: state(), selected, today: dateKey(), month, reward: rewards(state()), filters, profile, syncLabel,
-  ruleFilters, tracking, trackOpen, installPrompt, scheduleDraft, pagesOnly
+  ruleFilters, tracking, trackOpen, scheduleDraft, pagesOnly
 });
 function notify(message) {
   toast.textContent = message;
@@ -118,6 +121,7 @@ function showModal(type, redraw = false) {
   const localDialogs = {
     detail: () => detailDialog(c, detailId, editingEvent),
     settings: () => settingsDialog(c),
+    install: installDialog,
     rewards: () => rewardsDialog(c),
     situation: () => situationDialog(c),
     'local-profile': () => localProfileDialog(c),
@@ -160,6 +164,32 @@ function closeModal() {
   detailId = null;
   editingEvent = null;
   scheduleDraft = null;
+}
+
+function updateInstallControls() {
+  document.documentElement.toggleAttribute('data-installed', standaloneMode.matches || navigator.standalone === true || installedDuringSession);
+}
+function appInstalled() {
+  if (installedDuringSession) return;
+  installedDuringSession = true;
+  installPrompt = null;
+  updateInstallControls();
+  if (modal === 'install') closeModal();
+}
+async function installApp() {
+  if (installing) return;
+  const prompt = installPrompt;
+  if (!prompt) return showModal('install');
+  installPrompt = null;
+  installing = true;
+  try {
+    const result = await prompt.prompt();
+    if ((result ?? await prompt.userChoice)?.outcome === 'accepted') appInstalled();
+  } catch {
+    showModal('install');
+  } finally {
+    installing = false;
+  }
 }
 
 function queue(operation) {
@@ -394,7 +424,6 @@ const actions = {
     notify('Данные восстановлены');
   },
   'delete-profile': () => showModal('remove'),
-  install: async () => { if (installPrompt) { await installPrompt.prompt(); installPrompt = null; showModal('settings'); } },
   'sign-in': () => { closeModal(); showAuth = true; register = false; authError = ''; render(); },
   'auth-mode': () => { register = !register; authError = ''; render(); },
   'local-mode': () => activate(null),
@@ -441,7 +470,8 @@ document.addEventListener('click', event => {
     target.setAttribute('aria-expanded', String(!wording.hidden));
     return;
   }
-  // Showing the file picker must occur within the browser's user activation.
+  // Native prompts must open during the click that requested them.
+  if (target.dataset.action === 'install') return installApp();
   if (target.dataset.action === 'import') return actions.import();
   const action = actions[target.dataset.action];
   if (!action) return;
@@ -643,6 +673,9 @@ document.addEventListener('submit', event => {
 });
 
 window.addEventListener('beforeinstallprompt', event => { event.preventDefault(); installPrompt = event; });
+window.addEventListener('appinstalled', appInstalled);
+standaloneMode.addEventListener('change', updateInstallControls);
+updateInstallControls();
 window.addEventListener('online', () => scheduleSync(0));
 window.addEventListener('offline', () => { if (profile) setSyncLabel('Офлайн · данные сохранены здесь'); });
 document.addEventListener('visibilitychange', () => {

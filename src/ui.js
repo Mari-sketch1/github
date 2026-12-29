@@ -12,6 +12,7 @@ const paths = {
   sunrise: '<path d="M2 19h20M4 16h16M7 16a5 5 0 0 1 10 0M12 5V2m-6 7L3.5 6.5m14.5 2L20.5 6.5M4 13H2m20 0h-2"/>',
   bell: '<path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 3 8H3c1-1 3-2 3-8Zm4 11h4m-2-18v1"/>',
   user: '<circle cx="12" cy="8" r="3.3"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/>',
+  install: '<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',
   drop: '<path d="M12 2c1 4.5 6.5 8.3 6.5 13.1A6.5 6.5 0 0 1 5.5 15C5.5 10.3 11 6.5 12 2Zm-3.5 14.5a3.5 3.5 0 0 0 3.5 2.4"/>',
   hourglass: '<path d="M5 3h14M5 21h14M7 3v2c0 3.4 3.2 5.2 5 7-1.8 1.8-5 3.6-5 7v2M17 3v2c0 3.4-3.2 5.2-5 7 1.8 1.8 5 3.6 5 7v2"/>',
   book: '<path d="M12 6C8.5 3.8 5.4 3.8 2.5 5v14c3-1.2 6.2-1.2 9.5 1 3.3-2.2 6.5-2.2 9.5-1V5c-2.9-1.2-6-1.2-9.5 1Zm0 0v14"/>',
@@ -169,6 +170,7 @@ export function todayPage(context) {
       <button class="profile-button" data-action="${pagesOnly ? 'local-profile' : 'settings'}" aria-label="Профиль">
         ${icon('user')}${name ? `<span>${esc(name)}</span>` : ''}</button>
       ${iconButton('calendar', 'Открыть календарь', 'tab', 'data-tab="calendar"')}
+      ${iconButton('install', 'Установить «Путь»', 'install', 'data-install-control title="Установить приложение"')}
       ${iconButton('bell', 'Настройки', 'settings', state.settings.reminders.enabled ? 'data-reminders="on"' : '')}
     </div>
   </header>${dateControl(context)}

@@ -69,9 +69,9 @@ input[type="checkbox"] { width: 19px; height: 19px; margin: 0; accent-color: var
 .header-tools .icon-button { position: relative; }
 .header-tools .icon { width: 25px; height: 25px; }
 .header-tools [data-reminders="on"]::after { content: ''; position: absolute; top: 5px; right: 6px; background: var(--clay); border: 2px solid var(--paper); width: 12px; height: 12px; border-radius: 50%; }
-.profile-button { display: flex; align-items: center; gap: 7px; border-radius: 999px; min-height: 44px; padding: 0 9px; font-size: .88rem; font-weight: 670; }
+.profile-button { display: flex; align-items: center; gap: 7px; border-radius: 999px; min-width: 44px; min-height: 44px; padding: 0 9px; font-size: .88rem; font-weight: 670; }
 .profile-button:hover { background: var(--peach); }
-.profile-button span { max-width: 115px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.profile-button span { min-width: 0; max-width: 115px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .day-control { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 13px; }
 .day-control h1 { font-size: clamp(1.45rem, 5.3vw, 2.55rem); letter-spacing: -.045em; font-weight: 570; line-height: 1.1; }
 .today-tag { display: inline-flex; align-items: center; font-size: clamp(.77rem, 3vw, .94rem); font-weight: 650;
@@ -294,6 +294,10 @@ dialog > * + * { margin-top: 12px; }
 .auth-page { min-height: 100dvh; display: grid; place-items: center; padding: 24px 12px; background: radial-gradient(ellipse at 70% 70%, #f5e1d1, transparent 64%); }
 .auth-card { width: min(100%, 450px); padding: clamp(17px, 5vw, 34px); display: grid; gap: 11px; box-shadow: 0 14px 36px #634b2122; }
 .auth-card h1 { font-size: clamp(2.1rem, 7vw, 3.35rem); }
+.install-button { gap: 7px; color: var(--sage-dark); }
+.install-button .icon { width: 19px; height: 19px; }
+.installation-guide p { margin: 0 0 10px; }
+[data-installed] [data-install-control] { display: none; }
 #toast {
   position: fixed; z-index: 10; bottom: calc(80px + env(safe-area-inset-bottom)); left: 50%; transform: translate(-50%, 6px);
   border-radius: 12px; padding: 11px 15px; background: #394b2f; color: white; opacity: 0; pointer-events: none;

@@ -201,6 +201,7 @@ test('PWA manifest is installable in Chromium and a future day cannot be marked'
   const cdp = await page.context().newCDPSession(page);
   const manifest = await cdp.send('Page.getAppManifest');
   expect(manifest.errors).toEqual([]);
+  expect(JSON.parse(manifest.data)).toMatchObject({ id: './', start_url: './', scope: './', display: 'standalone' });
   const installability = await cdp.send('Page.getInstallabilityErrors');
   expect(installability.installabilityErrors).toEqual([]);
   await page.getByRole('button', { name: 'Следующий день', exact: true }).click();
@@ -209,6 +210,36 @@ test('PWA manifest is installable in Chromium and a future day cannot be marked'
   await expect(page.getByRole('button', { name: 'Записать ситуацию', exact: true })).toBeDisabled();
   await page.getByRole('button', { name: /^Вечерний самоанализ/ }).click();
   await expect(page.getByRole('button', { name: 'Завершить день' })).toBeDisabled();
+});
+
+test('install control opens device instructions and calls an available native prompt during the click', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.addEventListener('beforeinstallprompt', event => {
+      if (!event.isTrusted) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    });
+  });
+  await page.goto(cloud + '?cloud');
+  const install = page.getByRole('button', { name: 'Установить «Путь»', exact: true });
+  await install.click();
+  const instructions = page.getByRole('dialog', { name: 'Установить «Путь»' });
+  await expect(instructions.getByText('Компьютер', { exact: true })).toBeVisible();
+  await instructions.getByText('iPhone и iPad', { exact: true }).click();
+  await expect(instructions.getByText(/на экран “Домой”/i)).toBeVisible();
+  await closeDialog(page).click();
+  await page.evaluate(() => {
+    const prompt = new Event('beforeinstallprompt', { cancelable: true });
+    prompt.prompt = async () => {
+      window.putInstallGesture = navigator.userActivation.isActive;
+      return { outcome: 'accepted' };
+    };
+    window.dispatchEvent(prompt);
+  });
+  await install.click();
+  await expect(install).toBeHidden();
+  expect(await page.evaluate(() => window.putInstallGesture)).toBe(true);
+  await expect(instructions).toHaveCount(0);
 });
 
 test('server rejects unauthenticated writes, checks origin and prevents lost updates', async ({ playwright }) => {

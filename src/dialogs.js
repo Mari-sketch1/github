@@ -191,7 +191,7 @@ export function rewardsDialog(context) {
 }
 
 export function settingsDialog(context) {
-  const { state, profile, syncLabel, installPrompt, pagesOnly } = context;
+  const { state, profile, syncLabel, pagesOnly } = context;
   const rem = state.settings.reminders;
   const check = (name, label, active) => `<label class="inline-field"><input type="checkbox" name="${name}" ${active ? 'checked' : ''}> ${label}</label>`;
   return `${heading('Настройки')}
@@ -221,9 +221,20 @@ export function settingsDialog(context) {
     </details>
     <details class="sub-details"><summary>Резервная копия и данные</summary><div class="inline wrap">
       ${button('Экспорт JSON', 'export')}${button('Импорт JSON', 'import')}${button(profile ? 'Удалить аккаунт' : 'Удалить локальный дневник', 'delete-profile', '', 'danger')}</div></details>
-    <details class="sub-details"><summary>Установить как приложение</summary>
-      ${installPrompt ? button('Установить «Путь»', 'install', '', 'primary') :
-        '<p class="muted">В меню Chrome на Android выберите «Установить приложение» или «Добавить на главный экран».</p>'}</details>`;
+    ${button(icon('install') + ' Установить «Путь»', 'install', 'data-install-control', 'install-button')}`;
+}
+
+export function installDialog() {
+  const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Mac/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  const platform = ios ? 'ios' : /Android/i.test(navigator.userAgent) ? 'android' : 'desktop';
+  const guides = {
+    ios: ['iPhone и iPad', 'В Safari нажмите «Поделиться» → «На экран “Домой”». Если есть переключатель «Открыть как веб-приложение», включите его. Затем нажмите «Добавить».'],
+    android: ['Android', 'В Chrome нажмите ⋮ → «Установить и создать ярлык» → «Установить». В зависимости от версии Chrome первый пункт может называться «Добавить на главный экран».'],
+    desktop: ['Компьютер', 'В Chrome нажмите значок установки у адресной строки или выберите ⋮ → «Транслировать, сохранить, поделиться» → «Установить страницу как приложение». В Safari на Mac нажмите «Поделиться» → «Добавить в Dock».']
+  };
+  return `${heading('Установить «Путь»')}
+    <div class="stack tight installation-guide">${Object.entries(guides).map(([id, [title, steps]]) =>
+      `<details class="sub-details" ${id === platform ? 'open' : ''}><summary>${title}</summary><p>${steps}</p></details>`).join('')}</div>`;
 }
 
 export function authScreen(register, error, cloud, nameOnly) {
@@ -244,6 +255,7 @@ export function authScreen(register, error, cloud, nameOnly) {
     </form>
     ${button(register ? 'У меня есть профиль' : 'Создать профиль', 'auth-mode', '', 'text-button')}
     ${button('Открыть локальный дневник', 'local-mode', '', 'text-button')}
+    ${button(icon('install') + ' Установить «Путь»', 'install', 'data-install-control', 'install-button')}
   </section></main>`;
 }
 export const situationDialog = context => `${heading('Записать ситуацию', formatDay(context.selected))}
