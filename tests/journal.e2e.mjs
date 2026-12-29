@@ -59,6 +59,9 @@ test('phone: marks, source text, rule categories, diary, calendars and analytics
   await closeDialog(page).click();
   await expect(tracking.getByRole('button', { name: 'Ахимса: Соблюдала' })).toBeVisible();
   await expect(tracking.getByText(/Удалось ли мне бережно/)).toHaveCount(0);
+  await tracking.getByText('15 шил', { exact: true }).click();
+  await expect(tracking.getByRole('button', { name: 'Прощение', exact: true })).toBeVisible();
+  await expect(tracking.getByRole('button', { name: 'Формулировка: Прощение', exact: true })).toHaveCount(0);
   await tracking.getByRole('button', { name: 'По расписанию', exact: true }).click();
   await tracking.getByText('16 пунктов', { exact: true }).click();
   await expect(tracking.getByRole('button', { name: /^Дхармачакра/ }).first()).toBeVisible();
@@ -77,6 +80,9 @@ test('phone: marks, source text, rule categories, diary, calendars and analytics
   await expect(page.getByRole('button', { name: '25 XP', exact: true })).toBeVisible();
   await nav(page, 'Правила').click();
   await expect(page.getByText('138 из 138 правил')).toBeVisible();
+  await page.getByRole('searchbox').fill('sh.1');
+  await expect(page.getByRole('button', { name: /^1 Прощение/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Формулировка: Прощение', exact: true })).toHaveCount(0);
   await page.getByRole('searchbox').fill('p14.14');
   await page.getByRole('button', { name: /^14 Вспомнить клятвы/ }).click();
   await expect(page.getByRole('dialog').getByText('Связанные отметки (1)')).toBeVisible();

@@ -77,9 +77,11 @@ function dateControl(context) {
 }
 const basicHeader = (title, subtitle = '') => `<header class="page-header"><div><h1>${title}</h1>
   ${subtitle ? `<p class="muted">${subtitle}</p>` : ''}</div>${iconButton('settings', 'Настройки', 'settings')}</header>`;
-const wordingButton = task => task.sourceText ? `<button type="button" class="wording-button" data-action="wording"
-  aria-label="Формулировка: ${esc(task.label)}" aria-expanded="false"><span aria-hidden="true">?</span></button>` : '';
-const inlineWording = task => task.sourceText ? `<p class="inline-wording preserve" data-inline-wording hidden>${esc(task.sourceText)}</p>` : '';
+const wordingKey = text => text.normalize('NFC').replace(/\s+/gu, ' ').trim().replace(/\s*(?<!\.)\.$/u, '');
+const extraWording = ({ label, sourceText }) => sourceText && wordingKey(label) !== wordingKey(sourceText) ? sourceText : '';
+const wordingButton = (label, wording) => wording ? `<button type="button" class="wording-button" data-action="wording"
+  aria-label="Формулировка: ${esc(label)}" aria-expanded="false"><span aria-hidden="true">?</span></button>` : '';
+const inlineWording = wording => wording ? `<p class="inline-wording preserve" data-inline-wording hidden>${esc(wording)}</p>` : '';
 
 export function taskRow(context, task, compact = false) {
   const { state, selected, today } = context;
@@ -98,12 +100,13 @@ export function taskRow(context, task, compact = false) {
   const situational = selected <= today && mode === 'event';
   const rowId = attrsId(task.id);
   const title = esc(task.label);
+  const wording = extraWording(task);
   return `<div class="task-entry" data-wording-container><div class="task-row ${compact ? 'compact' : ''}">
     <button class="task-name" data-action="detail" ${rowId}>
       <span class="tile-icon">${icon(taskIcons[task.id])}</span>
       <span><strong>${title}</strong>${sub ? `<small>${sub}</small>` : ''}</span>
     </button>
-    ${wordingButton(task)}
+    ${wordingButton(task.label, wording)}
     ${writable && quantitative ? `<div class="counter">${iconButton('minus', `Убавить: ${task.label}`, 'count', `${rowId} data-delta="-1" ${offIf(logged.count === 0)}`)}
       <b class="counter-display">${logged.count}/${target}</b>
       ${iconButton('plus', `Добавить: ${task.label}`, 'count', `${rowId} data-delta="1" ${offIf(logged.count >= 1440)}`)}</div>` :
@@ -111,7 +114,7 @@ export function taskRow(context, task, compact = false) {
       data-action="toggle" ${rowId}>${icon(mark === 'done' ? 'check' : mark === 'partial' ? 'minus' : mark === 'missed' ? 'close' : 'circle')}</button>` :
     situational ? iconButton('plus', `Записать: ${task.label}`, 'detail', rowId) :
     status(mark, mode === 'reflection' || mode === 'event')}
-  </div>${inlineWording(task)}</div>`;
+  </div>${inlineWording(wording)}</div>`;
 }
 function trackingList(context, tasks) {
   const { state, selected, tracking, trackOpen } = context;
@@ -386,10 +389,11 @@ export function rulesRows(context) {
       const mode = scheduleAt(state, task.id, selected).mode;
       const number = task.group === 'yn' ? (task.n <= 5 ? 'Я' + task.n : 'Н' + (task.n - 5)) : task.n;
       const cadence = trackingSection(state, task.id, selected) === 'daily' && mode === 'event' ? 'Каждый день · по случаям' : MODES[mode];
+      const wording = extraWording(task);
       return `<div class="rule-entry" data-wording-container><div class="rule-line">
         <button class="rule-row" data-action="detail" ${attrsId(task.id)}><span class="rule-number">${number}</span>
         <span><strong>${esc(task.label)}</strong><small>${cadence} · ${DIRECTIONS[task.direction]}</small></span>
-        ${status(statusOf(state, selected, task.id))}${icon('chevron')}</button>${wordingButton(task)}</div>${inlineWording(task)}</div>`;
+        ${status(statusOf(state, selected, task.id))}${icon('chevron')}</button>${wordingButton(task.label, wording)}</div>${inlineWording(wording)}</div>`;
     }).join('')}</div></section>`;
   }).join('') || '<p class="panel empty">Подходящих правил нет.</p>'}`;
 }
